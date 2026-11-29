@@ -27,10 +27,10 @@ public class HomeController {
             return;
         }
 
-        MainApp.config.initialiser(n);
+        MainApp.config.demarrer(n);
 
-        // временно - заменим на switchScene когда соберём экран 3
-        System.out.println("n = " + n + ", studs = " + MainApp.config.get_s());
+        // temporary
+        System.out.println("n = " + n + ", studs = " + MainApp.config.get_students());
     }
     
     @FXML
