@@ -68,18 +68,36 @@ public class Configuration {
 			return false;
 		}
 
-		char p1 = pers[0].toUpperCase().charAt(0);
-		char p2 = pers[1].toUpperCase().charAt(0);
+		char p1 = pers[0].charAt(0);
+		char p2 = pers[1].charAt(0);
 
-		if (p1 == p2 || !containsStudent(p1) || !containsStudent(p2)) {
+		return newRelation(p1, p2);
+	}
+	/* Overloading the method for the front */
+	public boolean newRelation(char p1, char p2){
+		p1 = Character.toUpperCase(p1);
+		p2 = Character.toUpperCase(p2);
+
+		if (p1==p2 || !containsStudent(p1) || !containsStudent(p2)) {
 			return false;
 		}
-		if (relations.contains(List.of(p1, p2)) || relations.contains(List.of(p2, p1))) {
+		if (containsRelation(p1, p2)) {
 			return false;
 		}
 
 		relations.add(List.of(p1, p2));
 		return true;
+	}
+
+	public boolean containsRelation(char p1, char p2) {
+		return relations.contains(List.of(p1, p2)) || relations.contains(List.of(p2, p1));
+	}
+
+	public boolean removeRelation(char p1, char p2) {
+		p1 = Character.toUpperCase(p1);
+		p2 = Character.toUpperCase(p2);
+
+		return relations.remove(List.of(p1, p2)) || relations.remove(List.of(p2, p1));
 	}
 
 	public boolean newPreference(String line) {
