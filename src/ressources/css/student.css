@@ -1,0 +1,61 @@
+.student-node{
+    -fx-cursor: hand;
+}
+
+.student-shape{
+    -fx-fill: -student-color;
+    -fx-stroke: derive(-student-color, -25%);
+    -fx-stroke-width: 1;
+    -fx-sroke-type: inside;
+}
+
+.student-label{
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: ladder(-student-color, white 49%, #263238 50%);
+}
+
+/* Survol */
+.student-node:hover .student-shape {
+    -fx-fill: derive(-student-color, 50%);
+}
+
+/* Sélection */
+.student-node:selected .student-shape {
+    -fx-stroke: derive(-student-color, -50%);
+    -fx-stroke-width: 3;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 8, 0.3, 0, 0);
+}
+
+/* Clic */
+.student-node:pressed {
+    -fx-scale-x: 0.90;
+    -fx-scale-y: 0.90;
+}
+
+.student-a { -student-color: #B21F1F; }
+.student-b { -student-color: #1976C2; }
+.student-c { -student-color: #238029; }
+.student-d { -student-color: #F4CF15; }
+.student-e { -student-color: #E17F23; }
+.student-f { -student-color: #4DB6AC; }
+.student-g { -student-color: #D25692; }
+.student-h { -student-color: #F5E74D; }
+.student-i { -student-color: #7585D7; }
+.student-j { -student-color: #DF987C; }
+.student-k { -student-color: #51C29C; }
+.student-l { -student-color: #81BD3D; }
+.student-m { -student-color: #FF8A65; }
+.student-n { -student-color: #9575CD; }
+.student-o { -student-color: #FFFFFF; }
+.student-p { -student-color: #DCE775; }
+.student-q { -student-color: #861858; }
+.student-r { -student-color: #1976D2; }
+.student-s { -student-color: #3C4606; }
+.student-t { -student-color: #8A4500; }
+.student-u { -student-color: #8231A5; }
+.student-v { -student-color: #00796B; }
+.student-w { -student-color: #6F0B0B; }
+.student-x { -student-color: #AFB42B; }
+.student-y { -student-color: #422b25; }
+.student-z { -student-color: #263136; }

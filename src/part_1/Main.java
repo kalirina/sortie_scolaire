@@ -20,7 +20,7 @@ public class Main {
 		System.out.println("Voila les noms de vos etudiants:");
 		System.out.print("[ ");
 		for (int i = 0; i < n; i++) {
-			char id = start.get_student_ids().get(i);
+			char id = start.getStudentIds().get(i);
 			System.out.print(i == n - 1 ? id + " ]" : id + ", ");
 		}
 
@@ -35,13 +35,13 @@ public class Main {
 			switch (line) {
 				case "1" -> {
 					while (true) {
-						System.out.println("\nListe de relations : " + start.get_r());
+						System.out.println("\nListe de relations : " + start.getRelations());
 						System.out.println("Entrez une relation de deux personnes (ex: A B) ou 0 pour finir:");
 						String relation = sc.nextLine();
 						if (relation.trim().equals("0")) {
 							break;
 						}
-						if (start.new_relation(relation)) {
+						if (start.newRelation(relation)) {
 							System.out.println("Relation ajouté");
 						} else {
 							System.out.println("Invalid answer");
@@ -50,13 +50,13 @@ public class Main {
 				}
 				case "2" -> {
 					while (true) {
-						System.out.println("\nListe de préférences : " + start.get_p());
+						System.out.println("\nListe de préférences : " + start.getPreferences());
 						System.out.println("Entrez les preference d'une personne (ex: A 1 2 3) ou 0 pour finir:");
 						String preference = sc.nextLine();
 						if (preference.trim().equals("0")) {
 							break;
 						}
-						if (start.new_preference(preference)) {
+						if (start.newPreference(preference)) {
 							System.out.println("Préférence ajouté");
 						} else {
 							System.out.println("La reponse n'est pas valide");
@@ -64,7 +64,7 @@ public class Main {
 					}
 				}
 				case "3" -> {
-					if (start.ready_to_construction()) {
+					if (start.readyToConstruction()) {
 						configFlag = false;
 					} else {
 						System.out.println("Les préférnces ne sont pas définies pour toutes les personnes");
@@ -74,14 +74,14 @@ public class Main {
 			}
 		}
 
-		Construction next = new Construction(n, start.get_students(), start.get_r(), start.get_p());
-		next.solution_naive();
-		next.calculer_score();
+		Construction next = new Construction(n, start.getStudents(), start.getRelations(), start.getPreferences());
+		next.solutionNaive();
+		next.calculerScore();
 
 		System.out.println("\nLes affectations courantes:");
-		for (Student student : next.get_students()) {
-			System.out.println(student.get_id() + " : "
-					+ next.get_room_assignment().roomOf(student));
+		for (Student student : next.getStudents()) {
+			System.out.println(student.getId() + " : "
+					+ next.getRoomAssignment().roomOf(student));
 		}
 		System.out.println("Le score de jalousité: " + next.get_sc());
 
@@ -95,9 +95,9 @@ public class Main {
 				case "1" -> {
 					while (true) {
 						System.out.println("\nLes affectations courantes:");
-						for (Student student : next.get_students()) {
-							System.out.println(student.get_id() + " : "
-									+ next.get_room_assignment().roomOf(student));
+						for (Student student : next.getStudents()) {
+							System.out.println(student.getId() + " : "
+									+ next.getRoomAssignment().roomOf(student));
 						}
 						System.out.println("Le score de jalousité: " + next.get_sc());
 						System.out.println("Entrez deux personnes pour echanger les chambres (ex: A B) ou 0 pour finir:");
@@ -105,7 +105,7 @@ public class Main {
 						if (exchange.trim().equals("0")) {
 							break;
 						}
-						if (next.changer_chambres(exchange)) {
+						if (next.changerChambres(exchange)) {
 							System.out.println("Echange effectué");
 						} else {
 							System.out.println("Invalid answer");

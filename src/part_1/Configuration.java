@@ -11,27 +11,27 @@ public class Configuration {
 	private List<List<Character>> relations;
 	private Map<Character, List<Integer>> preferences;
 
-	public int get_n() {
+	public int getN() {
 		return n;
 	}
 
-	public List<Character> get_student_ids() {
+	public List<Character> getStudentIds() {
 		List<Character> ids = new ArrayList<>();
 		for (Student student : students) {
-			ids.add(student.get_id());
+			ids.add(student.getId());
 		}
 		return ids;
 	}
 
-	public List<Student> get_students() {
+	public List<Student> getStudents() {
 		return List.copyOf(students);
 	}
 
-	public List<List<Character>> get_r() {
+	public List<List<Character>> getRelations() {
 		return List.copyOf(relations);
 	}
 
-	public Map<Character, List<Integer>> get_p() {
+	public Map<Character, List<Integer>> getPreferences() {
 		return Map.copyOf(preferences);
 	}
 
@@ -52,13 +52,13 @@ public class Configuration {
 
 	private boolean containsStudent(char id) {
 		for (Student student : students) {
-			if (student.get_id() == id)
+			if (student.getId() == id)
 				return true;
 		}
 		return false;
 	}
 
-	public boolean new_relation(String line) {
+	public boolean newRelation(String line) {
 		if (line == null || line.trim().isEmpty() || line.trim().equals("0")) {
 			return false;
 		}
@@ -82,7 +82,7 @@ public class Configuration {
 		return true;
 	}
 
-	public boolean new_preference(String line) {
+	public boolean newPreference(String line) {
 		if (line == null || line.trim().isEmpty() || line.trim().equals("0")) {
 			return false;
 		}
@@ -108,7 +108,7 @@ public class Configuration {
 
 		preferences.put(person, prefs);
 		for (int i = 0; i < students.size(); i++) {
-			if (students.get(i).get_id() == person) {
+			if (students.get(i).getId() == person) {
 				students.set(i, new Student(person, prefs));
 				break;
 			}
@@ -116,7 +116,7 @@ public class Configuration {
 		return true;
 	}
 
-	public boolean ready_to_construction() {
+	public boolean readyToConstruction() {
 		return preferences.size() == n;
 	}
 }
