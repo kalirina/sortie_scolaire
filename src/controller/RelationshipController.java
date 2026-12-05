@@ -1,13 +1,16 @@
 package controller;
 
 import javafx.fxml.FXML;
+import javafx.scene.Cursor;
 import javafx.scene.layout.Pane;
-import javafx.scene.layout.StackPane;
-import javafx.scene.shape.Circle;
-import javafx.scene.control.Label;
-import part_1.Student;
+
 import java.util.List;
 import java.io.IOException;
+import java.util.Map;
+import java.util.HashMap;
+
+import part_1.Student;
+import view.StudentNode;
 
 public class RelationshipController {
     @FXML
@@ -15,10 +18,12 @@ public class RelationshipController {
 
     private List<Student> students;
     private static final double PI = Math.PI;
+    private Student selectedStudent = null;
+    private final Map<Student, StudentNode> studentNodes = new HashMap<>();
 
     @FXML
     private void initialize(){
-        students = MainApp.config.get_students();
+        students = MainApp.config.getStudents();
         graphPane.widthProperty().addListener((observable, oldValue, newValue) -> generateGraph());
 
 
@@ -32,21 +37,17 @@ public class RelationshipController {
         MainApp.switchScene("/ressources/fxml/home.fxml");
     }
 
-    private StackPane createStudentNode(Student student){
-        Circle circle = new Circle(getStudentRadius());
-        circle.getStyleClass().add("student-circle");
-
-        Label label = new Label(String.valueOf(student.get_id()));
-        label.getStyleClass().add("student-label");
-
-        StackPane node = new StackPane(circle, label);
-        node.getStyleClass().add("student-node");
-
+    private StudentNode createStudentNode(Student student){
+        StudentNode node = new StudentNode(student, getStudentRadius());
+        node.setOnMouseClicked(event->handleStudentClick(student));
+        node.setSelected(student == selectedStudent);
         return node;
     }
 
     private void generateGraph() {
         graphPane.getChildren().clear();
+        studentNodes.clear();
+
         double studentRadius = getStudentRadius();
 
         double width = graphPane.getWidth();
@@ -82,7 +83,10 @@ public class RelationshipController {
                 y = centerY;
             }
 
-            StackPane node = createStudentNode(students.get(i));
+            Student student = students.get(i);
+            StudentNode node = createStudentNode(student);
+            studentNodes.put(student, node);
+
             node.setLayoutX(x - studentRadius);
             node.setLayoutY(y - studentRadius);
 
@@ -136,7 +140,30 @@ public class RelationshipController {
             angles[i] = (j*pas) - (PI/2);
         }
         return angles;
-
-
     }
+
+    private void handleStudentClick(Student student) {
+        if (selectedStudent == null){
+            selectStudent(student);
+        } else if (selectedStudent == student){
+            deselectStudent();
+        } else {
+            System.out.println("Relation: {" + selectedStudent.getId() + ", " + student.getId() + "}");
+            deselectStudent();
+        }
+    }
+
+    private void selectStudent(Student student){
+        selectedStudent = student;
+        studentNodes.get(student).setSelected(true);
+    }
+
+    private void deselectStudent(){
+        if (selectedStudent == null){
+            return;
+        }
+        studentNodes.get(selectedStudent).setSelected(false);
+        selectedStudent = null;
+    }
+
 }

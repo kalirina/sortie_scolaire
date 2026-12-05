@@ -21,20 +21,20 @@ public class Construction {
 	public List<Character> get_s() {
 		List<Character> ids = new ArrayList<>();
 		for (Student student : students) {
-			ids.add(student.get_id());
+			ids.add(student.getId());
 		}
 		return ids;
 	}
-	public List<Student> get_students() {
+	public List<Student> getStudents() {
 		return List.copyOf(students);
 	}
-	public List<List<Character>> get_r() {
+	public List<List<Character>> getRelations() {
 		return relations;
 	}
-	public Map<Character, List<Integer>> get_p() {
+	public Map<Character, List<Integer>> getPreferences() {
 		return preferences;
 	}
-	public RoomAssignment get_room_assignment() {
+	public RoomAssignment getRoomAssignment() {
 		return roomAssignment;
 	}
 
@@ -47,14 +47,14 @@ public class Construction {
 		this.roomAssignment = new RoomAssignment();
 	}
 
-	public void solution_naive() {
+	public void solutionNaive() {
 		List<Integer> rooms = new ArrayList<>();
 		for (int i = 1; i <= n; i++) {
 			rooms.add(i);
 		}
 
 		for (Student student : students) {
-			List<Integer> preference = student.get_preferences();
+			List<Integer> preference = student.getPreferences();
 			for (int room : preference) {
 				if (rooms.contains(room)) {
 					roomAssignment.assign(student, room);
@@ -65,7 +65,7 @@ public class Construction {
 		}
 	}
 
-	public boolean changer_chambres(String line) {
+	public boolean changerChambres(String line) {
 		if (line == null || line.trim().isEmpty() || line.trim().equals("0")) {
 			return false;
 		}
@@ -88,25 +88,25 @@ public class Construction {
 		}
 
 		roomAssignment.swap(s1, s2);
-		calculer_score();
+		calculerScore();
 		return true;
 	}
 
 	private Student findStudent(char id) {
 		for (Student student : students) {
-			if (student.get_id() == id) {
+			if (student.getId() == id) {
 				return student;
 			}
 		}
 		return null;
 	}
 
-	public void calculer_score() {
+	public void calculerScore() {
 		score = 0;
 		for (Student student : students) {
-			char p = student.get_id();
+			char p = student.getId();
 			int c = roomAssignment.roomOf(student);
-			List<Integer> pr = student.get_preferences();
+			List<Integer> pr = student.getPreferences();
 
 			if (c == pr.get(0)) {
 				continue;

@@ -11,10 +11,10 @@ public class Student {
 		this.preferences = preferences;
 	}
 	
-	public char get_id() {
+	public char getId() {
 		return id;
 	}
-	public List<Integer> get_preferences() {
+	public List<Integer> getPreferences() {
 		return List.copyOf(preferences);
 	}
 }
