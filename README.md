@@ -8,6 +8,9 @@
 - Irina Kalinina
 - Dina Shubina
 
+**Dépôt GitHub :** [kalirina/sortie_scolaire](https://github.com/kalirina/sortie_scolaire)  
+**Maquettes Figma :** [Sortie scolaire](https://www.figma.com/design/KLkJBg9IFgI55PNTIHFXuP/Sortie-scolaire?node-id=0-1&t=iex4tcu0l8UflM8y-1)
+
 ---
 
 Ce projet consiste à développer un logiciel permettant de gérer les relations et les préférences entre les membres d’un groupe afin de simuler et d’optimiser l’attribution des chambres lors d’un voyage, en minimisant le nombre de personnes jalouses.
@@ -27,4 +30,28 @@ Cette première partie consiste à mettre en place une répartition initiale na�
 
 #### Interface utilisateur :
 
-- **Frontend (en développement)** : Développement d'une interface utilisateur permettant de configurer le groupe, de visualiser les affectations des chambres et d'interagir avec le programme.
+- **Frontend JavaFX (en développement)** : Interface graphique du logiciel de gestion et de répartition des chambres pour un voyage de groupe.
+
+## Instructions pour lancer le programme
+
+### Prérequis
+
+- Java JDK 21
+- JavaFX SDK 21 pour l'interface graphique
+
+Ouvrir un terminal depuis la racine du projet.
+
+### Mode terminal
+
+Compiler les sources de la partie console, puis lancer la classe principale :
+
+```bash
+javac -d bin $(find src/part_1 -name "*.java")
+java -cp bin part_1.Main
+```
+
+Le programme affiche ensuite les instructions permettant de configurer les étudiants, leurs relations et leurs préférences.
+
+### Interface graphique (frontend JavaFX)
+
+En cours de développement.
