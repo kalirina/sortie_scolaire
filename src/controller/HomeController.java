@@ -14,7 +14,7 @@ public class HomeController {
     private Label lblError;
 
     @FXML
-    private void handleConfirm() {
+    private void handleConfirm() throws IOException {
         int n;
         try {
             n = Integer.parseInt(fieldN.getText().trim());
@@ -23,14 +23,13 @@ public class HomeController {
             return;
         }
         if (n < 1 || n > 26) {
-            lblError.setText("Le nombre doit etre entre 1 et 26");
+            lblError.setText("Le nombre doit être entre 1 et 26");
             return;
         }
 
         MainApp.config.demarrer(n);
 
-        // temporary
-        System.out.println("n = " + n + ", studs = " + MainApp.config.get_students());
+        MainApp.switchScene("/ressources/fxml/relationship.fxml");
     }
     
     @FXML
