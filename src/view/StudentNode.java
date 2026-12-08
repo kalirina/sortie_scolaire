@@ -2,10 +2,9 @@ package view;
 
 import javafx.scene.layout.StackPane;
 import javafx.scene.shape.Circle;
+import model.Student;
 import javafx.scene.control.Label;
 import javafx.css.PseudoClass;
-
-import part_1.Student;
 
 
 public class StudentNode  extends StackPane {

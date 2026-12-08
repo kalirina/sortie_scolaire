@@ -3,13 +3,13 @@ package controller;
 import javafx.fxml.FXML;
 import javafx.scene.Cursor;
 import javafx.scene.layout.Pane;
+import model.Student;
 
 import java.util.List;
 import java.io.IOException;
 import java.util.Map;
 import java.util.HashMap;
 
-import part_1.Student;
 import view.StudentNode;
 
 public class RelationshipController {

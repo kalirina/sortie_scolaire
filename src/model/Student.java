@@ -1,14 +1,14 @@
-package part_1;
+package model;
 
 import java.util.List;
 
 public class Student {
 	private final char id;
-	private final List<Integer> preferences;
+	private List<Integer> preferences;
 	
 	public Student(char id, List<Integer> preferences) {
 		this.id = id;
-		this.preferences = preferences;
+		this.preferences = List.copyOf(preferences);
 	}
 	
 	public char getId() {
@@ -16,5 +16,9 @@ public class Student {
 	}
 	public List<Integer> getPreferences() {
 		return List.copyOf(preferences);
+	}
+
+	public void setPreferences(List<Integer> preferences) {
+		this.preferences = List.copyOf(preferences);
 	}
 }

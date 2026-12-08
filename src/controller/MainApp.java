@@ -6,7 +6,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-import part_1.Configuration;
+import model.Configuration;
 
 public class MainApp extends Application {
 	
