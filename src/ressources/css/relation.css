@@ -1,0 +1,14 @@
+.relation-line{
+    -fx-stroke: #808080;
+    -fx-stroke-width: 2;
+}
+
+.relation-hitbox{
+    -fx-stroke: transparent;
+    -fx-stroke-width: 14;
+}
+
+.relation-edge:hover .relation-line{
+    -fx-stroke: #D32F2F;
+    -fx-stroke-width: 3;
+}
