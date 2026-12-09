@@ -3,6 +3,7 @@ package console;
 import java.util.Scanner;
 
 import io.ConfigurationParser;
+import io.ConfigurationReader;
 import model.Configuration;
 import model.RoomAssignment;
 import model.Student;
@@ -11,12 +12,20 @@ import service.ScoreCalculator;
 
 public class ConsoleController {
 
-	public void run() {
+	public void run(String[] args) {
 		Scanner sc = new Scanner(System.in);
 		Configuration configuration = new Configuration();
 		ConfigurationParser parser = new ConfigurationParser();
 
 		System.out.println("Bienvenue au système de repartition de vos debils dans les chambres séparés");
+        
+        if (args.length > 0) {
+            String filePath = args[0];
+            System.out.println("Lecture de la configuration depuis le fichier " + filePath);
+            ConfigurationReader reader = new ConfigurationReader();
+            reader.read(java.nio.file.Path.of(filePath));
+        }
+
 		while (true) {
 			System.out.println("Veuillez saisir le nombre de cachalotes:");
 			var groupSize = parser.parseGroupSize(sc.nextLine());
