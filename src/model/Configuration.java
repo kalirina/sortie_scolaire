@@ -8,6 +8,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Stocke les étudiants et leurs relations, et permet de valider la configuration du groupe.
+ */
 public class Configuration {
 	private Map<Character, Student> students = new LinkedHashMap<>();
 	private Set<Relation> relations = new LinkedHashSet<>();
@@ -28,14 +31,26 @@ public class Configuration {
 		return students.get(normalizeId(id));
 	}
 
-	public boolean containsStudent(char id) {
-		return students.containsKey(normalizeId(id));
-	}
-
 	public Set<Relation> getRelations() {
 		return Collections.unmodifiableSet(new LinkedHashSet<>(relations));
 	}
 
+	/**
+	 * Vérifie si l'étudiant existe.
+	 *
+	 * @param id l'identifiant à vérifier
+	 * @return {@code true} si l'étudiant existe
+	 */
+	public boolean containsStudent(char id) {
+		return students.containsKey(normalizeId(id));
+	}
+
+	/**
+	 * Initialise les étudiants à partir du nombre demandé.
+	 *
+	 * @param n le nombre d'étudiants
+	 * @return {@code true} si la configuration est valide
+	 */
 	public boolean demarrer(int n) {
 		if (n <= 0 || n >= 27)
 			return false;
@@ -49,6 +64,13 @@ public class Configuration {
 		return true;
 	}
 
+	/**
+	 * Vérifie que la relation existe entre deux étudiants différents.
+	 *
+	 * @param p1 l'identifiant du premier étudiant
+	 * @param p2 l'identifiant du deuxième étudiant
+	 * @return {@code true} si la relation existe
+	 */
 	public boolean containsRelation(char p1, char p2) {
 		p1 = normalizeId(p1);
 		p2 = normalizeId(p2);
@@ -56,6 +78,13 @@ public class Configuration {
 				&& relations.contains(new Relation(p1, p2));
 	}
 
+	/**
+	 * Ajoute une nouvelle relation entre deux étudiants.
+	 *
+	 * @param p1 l'identifiant du premier étudiant
+	 * @param p2 l'identifiant du deuxième étudiant
+	 * @return {@code true} si la relation est ajoutée
+	 */
 	public boolean newRelation(char p1, char p2) {
 		p1 = normalizeId(p1);
 		p2 = normalizeId(p2);
@@ -65,6 +94,13 @@ public class Configuration {
 		return relations.add(new Relation(p1, p2));
 	}
 
+	/**
+	 * Supprime une relation entre deux étudiants.
+	 *
+	 * @param p1 l'identifiant du premier étudiant
+	 * @param p2 l'identifiant du deuxième étudiant
+	 * @return {@code true} si la relation est supprimée
+	 */
 	public boolean removeRelation(char p1, char p2) {
 		p1 = normalizeId(p1);
 		p2 = normalizeId(p2);
@@ -74,6 +110,13 @@ public class Configuration {
 		return relations.remove(new Relation(p1, p2));
 	}
 
+	/**
+	 * Définit les préférences d'un étudiant après vérification de chaque chambre.
+	 *
+	 * @param id l'identifiant de l'étudiant
+	 * @param preferences les numéros de chambres classés par préférence
+	 * @return {@code true} si les préférences sont enregistrées
+	 */
 	public boolean setPreferences(char id, List<Integer> preferences) {
 		char studentId = normalizeId(id);
 		if (!containsStudent(studentId) || preferences == null || preferences.size() != getN()) {
@@ -91,11 +134,22 @@ public class Configuration {
 		return true;
 	}
 
+	/**
+	 * Vérifie que tous les étudiants ont établi leurs préférences.
+	 *
+	 * @return {@code true} si l'affectation peut être construite
+	 */
 	public boolean readyToConstruction() {
 		return !students.isEmpty()
 				&& students.values().stream().allMatch(student -> student.getPreferences().size() == getN());
 	}
 
+	/**
+	 * Convertit l'identifiant de l'étudiant en majuscule.
+	 *
+	 * @param id l'identifiant à normaliser
+	 * @return l'identifiant en majuscule
+	 */
 	private char normalizeId(char id) {
 		return Character.toUpperCase(id);
 	}
