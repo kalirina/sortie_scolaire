@@ -3,31 +3,40 @@ package console;
 import java.util.Scanner;
 
 import io.ConfigurationParser;
-import io.ConfigurationReader;
+// import io.ConfigurationReader;
 import model.Configuration;
 import model.RoomAssignment;
 import model.Student;
 import service.AssignmentService;
 import service.ScoreCalculator;
 
+/**
+ * Gère le déroulement du programme et les interactions avec l'utilisateur en ligne de commande.
+ */
 public class ConsoleController {
 
+	/**
+	 * Gère la configuration et les affectations depuis la ligne de commande.
+	 *
+	 * @param args les arguments de lancement du programme
+	 */
 	public void run(String[] args) {
 		Scanner sc = new Scanner(System.in);
 		Configuration configuration = new Configuration();
 		ConfigurationParser parser = new ConfigurationParser();
 
-		System.out.println("Bienvenue au système de repartition de vos debils dans les chambres séparés");
+		System.out.println("Bienvenue au système de repartition de vos étudiants dans les chambres d'hotel séparés");
         
-        if (args.length > 0) {
-            String filePath = args[0];
-            System.out.println("Lecture de la configuration depuis le fichier " + filePath);
-            ConfigurationReader reader = new ConfigurationReader();
-            reader.read(java.nio.file.Path.of(filePath));
-        }
+        // if (args.length > 0) {
+        //     String filePath = args[0];
+        //     System.out.println("Lecture de la configuration depuis le fichier " + filePath);
+        //     ConfigurationReader reader = new ConfigurationReader();
+        //     reader.read(java.nio.file.Path.of(filePath));
+        // }
 
+		// Initialise le programme avec le nombre total d'étudiants.
 		while (true) {
-			System.out.println("Veuillez saisir le nombre de cachalotes:");
+			System.out.println("Veuillez saisir le nombre total d'étudiants:");
 			var groupSize = parser.parseGroupSize(sc.nextLine());
 			if (groupSize.isPresent() && configuration.demarrer(groupSize.get())) {
 				break;
@@ -37,6 +46,7 @@ public class ConsoleController {
 		System.out.println("Voila les noms de vos etudiants:");
 		System.out.println(configuration.getStudentIds());
 
+		// Configure le groupe à l'aide du menu.
 		boolean configuring = true;
 		while (configuring) {
 			System.out.println("\nVeuillez choisir une action:");
@@ -53,10 +63,13 @@ public class ConsoleController {
 						if (line.trim().equals("0")) {
 							break;
 						}
-						boolean added = parser.parseStudentPair(line)
-								.map(pair -> configuration.newRelation(
-										pair.firstStudentId(), pair.secondStudentId()))
-								.orElse(false);
+						boolean added = false;
+						var pair = parser.parseStudentPair(line);
+						if (pair.isPresent()) {
+							var studentPair = pair.get();
+							added = configuration.newRelation(
+									studentPair.firstStudentId(), studentPair.secondStudentId());
+						}
 						System.out.println(added ? "Relation ajouté" : "Invalid answer");
 					}
 				}
@@ -69,9 +82,13 @@ public class ConsoleController {
 						if (line.trim().equals("0")) {
 							break;
 						}
-						boolean updated = parser.parsePreferences(line)
-								.map(input -> configuration.setPreferences(input.studentId(), input.preferences()))
-								.orElse(false);
+						boolean updated = false;
+						var input = parser.parsePreferences(line);
+						if (input.isPresent()) {
+							var preferenceInput = input.get();
+							updated = configuration.setPreferences(
+									preferenceInput.studentId(), preferenceInput.preferences());
+						}
 						System.out.println(updated ? "Préférence ajouté" : "La reponse n'est pas valide");
 					}
 				}
@@ -86,11 +103,13 @@ public class ConsoleController {
 			}
 		}
 
+		// Effectue l'affectation initiale.
 		RoomAssignment assignment = new AssignmentService().solveNaive(configuration);
 		ScoreCalculator scoreCalculator = new ScoreCalculator();
 		printAssignments(configuration, assignment);
 		printScore(scoreCalculator, configuration, assignment);
 
+		// Permet de modifier l'affectation initiale.
 		while (true) {
 			System.out.println("\nVeuillez choisir une action:");
 			System.out.println("1 - Echanger les chambres de deux personnes");
@@ -106,10 +125,13 @@ public class ConsoleController {
 					if (line.trim().equals("0")) {
 						break;
 					}
-					boolean changed = parser.parseStudentPair(line)
-							.map(pair -> swapIfValid(configuration, assignment,
-									pair.firstStudentId(), pair.secondStudentId()))
-							.orElse(false);
+					boolean changed = false;
+					var pair = parser.parseStudentPair(line);
+					if (pair.isPresent()) {
+						var studentPair = pair.get();
+						changed = swapIfValid(configuration, assignment,
+								studentPair.firstStudentId(), studentPair.secondStudentId());
+					}
 					System.out.println(changed ? "Echange effectué" : "Invalid answer");
 				}
 				}
@@ -124,6 +146,15 @@ public class ConsoleController {
 		}
 	}
 
+	/**
+	 * Vérifie les deux étudiants, puis échange leurs chambres.
+	 *
+	 * @param configuration la configuration du groupe
+	 * @param assignment l'affectation courante
+	 * @param firstId l'identifiant du premier étudiant
+	 * @param secondId l'identifiant du deuxième étudiant
+	 * @return {@code true} si l'échange est effectué
+	 */
 	private boolean swapIfValid(Configuration configuration, RoomAssignment assignment,
 			char firstId, char secondId) {
 		if (firstId == secondId || !configuration.containsStudent(firstId)
@@ -135,6 +166,12 @@ public class ConsoleController {
 		return true;
 	}
 
+	/**
+	 * Affiche les affectations courantes.
+	 *
+	 * @param configuration la configuration du groupe
+	 * @param assignment l'affectation courante
+	 */
 	private void printAssignments(Configuration configuration, RoomAssignment assignment) {
 		System.out.println("\nLes affectations courantes:");
 		for (Student student : configuration.getStudents()) {
@@ -142,6 +179,13 @@ public class ConsoleController {
 		}
 	}
 
+	/**
+	 * Affiche le score de jalousie de l'affectation courante.
+	 *
+	 * @param scoreCalculator le calculateur de score
+	 * @param configuration la configuration du groupe
+	 * @param assignment l'affectation courante
+	 */
 	private void printScore(ScoreCalculator scoreCalculator, Configuration configuration,
 			RoomAssignment assignment) {
 		System.out.println("Le score de jalousité: " + scoreCalculator.calculateScore(configuration, assignment));

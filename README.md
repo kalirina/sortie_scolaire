@@ -55,3 +55,20 @@ Le programme affiche ensuite les instructions permettant de configurer les étud
 ### Interface graphique (frontend JavaFX)
 
 En cours de développement.
+
+## Javadoc :
+
+À partir de la racine du projet, générer la documentation HTML :
+
+```bash
+javadoc -d docs -encoding UTF-8 -charset UTF-8 -docencoding UTF-8 \
+  -private -sourcepath src -subpackages console:io:model:service
+```
+
+La documentation est créée dans le dossier `docs/`. Ouvrir ensuite `docs/index.html` dans un navigateur avec :
+
+```bash
+open docs/index.html
+```
+
+L'option `-private` inclut également les méthodes privées dans la documentation.
