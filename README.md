@@ -15,23 +15,6 @@
 
 Ce projet consiste à développer un logiciel permettant de gérer les relations et les préférences entre les membres d’un groupe afin de simuler et d’optimiser l’attribution des chambres lors d’un voyage, en minimisant le nombre de personnes jalouses.
 
-## Partie 1 — Gestion du groupe et simulation des affectations
-
-Cette première partie consiste à mettre en place une répartition initiale naïve des chambres : chaque étudiant reçoit sa chambre préférée parmi celles encore disponibles. Le programme permet ensuite de modifier manuellement les affectations en échangeant les chambres entre étudiants et de calculer le nombre de personnes jalouses afin d'évaluer la qualité de la répartition.
-
-### Structure du projet
-
-#### Composants principaux :
-
-- **Configuration** : Configure le nombre d’étudiants.
-- **Construction** : Génère une répartition initiale.
-- **Student** : Représente un étudiant.
-- **RoomAssignment** : Associe chaque étudiant à une chambre.
-
-#### Interface utilisateur :
-
-- **Frontend JavaFX (en développement)** : Interface graphique du logiciel de gestion et de répartition des chambres pour un voyage de groupe.
-
 ## Instructions pour lancer le programme
 
 ### Prérequis
@@ -61,13 +44,13 @@ java -cp bin console.Main chemin/vers/configuration.txt
 Le fichier doit contenir, dans cet ordre, les personnes, les chambres, les relations `deteste`, puis les préférences. Chaque définition doit se terminer par un point. Les noms ne peuvent contenir que des lettres et des chiffres. Exemple :
 
 ```text
-personne(Alice).
-personne(Bob).
-chambre(Chambre1).
-chambre(Chambre2).
-deteste(Alice,Bob).
-preferences(Alice,Chambre2,Chambre1).
-preferences(Bob,Chambre1,Chambre2).
+personne(A).
+personne(B).
+chambre(1).
+chambre(2).
+deteste(A,B).
+preferences(A,1,2).
+preferences(B,1,2).
 ```
 
 Les lignes vides sont autorisées. Le programme vérifie la syntaxe, l'ordre, les doublons, les références aux personnes et chambres, ainsi que le nombre de définitions. En cas d'erreur, il indique la ligne concernée. Le modèle actuel de l'application limite le groupe à 26 personnes.
@@ -76,7 +59,7 @@ Les lignes vides sont autorisées. Le programme vérifie la syntaxe, l'ordre, le
 
 En cours de développement.
 
-## Javadoc :
+### Javadoc
 
 À partir de la racine du projet, générer la documentation HTML :
 
@@ -92,3 +75,21 @@ open docs/index.html
 ```
 
 L'option `-private` inclut également les méthodes privées dans la documentation.
+
+## Structure du projet
+
+### Parties 1 et 2
+
+ce que etait developpe lors de la 1 partie et apres
+
+### Composants principaux :
+
+UML Class Diagram + explanation of developpement choises (Optional, record, pattern) -> maybe move to javadoc
+
+### Interface utilisateur :
+
+- **Frontend JavaFX (en développement)** : Interface graphique du logiciel de gestion et de répartition des chambres pour un voyage de groupe.
+
+### Documentation :
+
+Réalisé avec Javadoc
