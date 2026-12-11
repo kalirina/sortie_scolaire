@@ -1,9 +1,11 @@
 package console;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Scanner;
 
+import io.ConfigurationInput;
 import io.ConfigurationParser;
-// import io.ConfigurationReader;
 import model.Configuration;
 import model.RoomAssignment;
 import model.Student;
@@ -26,80 +28,92 @@ public class ConsoleController {
 		ConfigurationParser parser = new ConfigurationParser();
 
 		System.out.println("Bienvenue au système de repartition de vos étudiants dans les chambres d'hotel séparés");
-        
-        // if (args.length > 0) {
-        //     String filePath = args[0];
-        //     System.out.println("Lecture de la configuration depuis le fichier " + filePath);
-        //     ConfigurationReader reader = new ConfigurationReader();
-        //     reader.read(java.nio.file.Path.of(filePath));
-        // }
 
-		// Initialise le programme avec le nombre total d'étudiants.
-		while (true) {
-			System.out.println("Veuillez saisir le nombre total d'étudiants:");
-			var groupSize = parser.parseGroupSize(sc.nextLine());
-			if (groupSize.isPresent() && configuration.demarrer(groupSize.get())) {
-				break;
-			}
+		if (args.length > 1) {
+			System.err.println("Veuillez indiquer au maximum un chemin de fichier.");
+			sc.close();
+			return;
 		}
 
-		System.out.println("Voila les noms de vos etudiants:");
-		System.out.println(configuration.getStudentIds());
+		// Si un fichier est fourni, on lit la configuration depuis ce fichier. Sinon, on la construit manuellement à l'aide du menu.
+		if (args.length == 1) {
+			try {
+				configuration = new ConfigurationInput().read(Path.of(args[0]));
+			} catch (IOException | IllegalArgumentException exception) {
+				System.err.println(exception.getMessage());
+				sc.close();
+				return;
+			}
+			System.out.println("Configuration chargée depuis le fichier " + args[0]);
+		} else {
 
-		// Configure le groupe à l'aide du menu.
-		boolean configuring = true;
-		while (configuring) {
-			System.out.println("\nVeuillez choisir une action:");
-			System.out.println("1 - Ajouter une relation entre deux personnes");
-			System.out.println("2 - Ajouter les préférences d’une personne");
-			System.out.println("3 - Fin de configuration de groupe\n");
+			// Initialise le programme avec le nombre total d'étudiants.
+			while (true) {
+				System.out.println("Veuillez saisir le nombre total d'étudiants:");
+				var groupSize = parser.parseGroupSize(sc.nextLine());
+				if (groupSize.isPresent() && configuration.demarrer(groupSize.get())) {
+					break;
+				}
+			}
 
-			switch (sc.nextLine().trim()) {
-				case "1" -> {
-					while (true) {
-						System.out.println("\nListe de relations : " + configuration.getRelations());
-						System.out.println("Entrez une relation de deux personnes (ex: A B) ou 0 pour finir:");
-						String line = sc.nextLine();
-						if (line.trim().equals("0")) {
-							break;
+			System.out.println("Voila les noms de vos etudiants:");
+			System.out.println(configuration.getStudentIds());
+
+			// Configure le groupe à l'aide du menu.
+			boolean configuring = true;
+			while (configuring) {
+				System.out.println("\nVeuillez choisir une action:");
+				System.out.println("1 - Ajouter une relation entre deux personnes");
+				System.out.println("2 - Ajouter les préférences d’une personne");
+				System.out.println("3 - Fin de configuration de groupe\n");
+
+				switch (sc.nextLine().trim()) {
+					case "1" -> {
+						while (true) {
+							System.out.println("\nListe de relations : " + configuration.getRelations());
+							System.out.println("Entrez une relation de deux personnes (ex: A B) ou 0 pour finir:");
+							String line = sc.nextLine();
+							if (line.trim().equals("0")) {
+								break;
+							}
+							boolean added = false;
+							var pair = parser.parseStudentPair(line);
+							if (pair.isPresent()) {
+								var studentPair = pair.get();
+								added = configuration.newRelation(
+										studentPair.firstStudentId(), studentPair.secondStudentId());
+							}
+							System.out.println(added ? "Relation ajouté" : "Invalid answer");
 						}
-						boolean added = false;
-						var pair = parser.parseStudentPair(line);
-						if (pair.isPresent()) {
-							var studentPair = pair.get();
-							added = configuration.newRelation(
-									studentPair.firstStudentId(), studentPair.secondStudentId());
-						}
-						System.out.println(added ? "Relation ajouté" : "Invalid answer");
 					}
-				}
-				case "2" -> {
-					while (true) {
-						System.out.println("\nListe de préférences : " + configuration.getStudents().stream()
-								.map(student -> student.getId() + " " + student.getPreferences()).toList());
-						System.out.println("Entrez les preference d'une personne (ex: A 1 2 3) ou 0 pour finir:");
-						String line = sc.nextLine();
-						if (line.trim().equals("0")) {
-							break;
+					case "2" -> {
+						while (true) {
+							System.out.println("\nListe de préférences : " + configuration.getStudents().stream()
+									.map(student -> student.getId() + " " + student.getPreferences()).toList());
+							System.out.println("Entrez les preference d'une personne (ex: A 1 2 3) ou 0 pour finir:");
+							String line = sc.nextLine();
+							if (line.trim().equals("0")) {
+								break;
+							}
+							boolean updated = false;
+							var input = parser.parsePreferences(line);
+							if (input.isPresent()) {
+								var preferenceInput = input.get();
+								updated = configuration.setPreferences(
+										preferenceInput.studentId(), preferenceInput.preferences());
+							}
+							System.out.println(updated ? "Préférence ajouté" : "La reponse n'est pas valide");
 						}
-						boolean updated = false;
-						var input = parser.parsePreferences(line);
-						if (input.isPresent()) {
-							var preferenceInput = input.get();
-							updated = configuration.setPreferences(
-									preferenceInput.studentId(), preferenceInput.preferences());
+					}
+					case "3" -> {
+						if (configuration.readyToConstruction()) {
+							configuring = false;
+						} else {
+							System.out.println("Les préférnces ne sont pas définies pour toutes les personnes");
 						}
-						System.out.println(updated ? "Préférence ajouté" : "La reponse n'est pas valide");
 					}
+					default -> System.out.println("Invalid answer");
 				}
-				case "3" -> {
-					if (configuration.readyToConstruction()) {
-						configuring = false;
-					} else {
-						System.out.println("Les préférnces ne sont pas définies pour toutes les personnes");
-					}
-				}
-				default -> System.out.println("Invalid answer");
 			}
 		}
 
