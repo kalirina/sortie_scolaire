@@ -1,0 +1,301 @@
+package io;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import model.Configuration;
+
+/**
+ * Lit et vérifie une configuration de groupe définie dans un fichier texte.
+ */
+public class ConfigurationInput {
+
+	// Les expressions regulieres pour garder le format de chaque instruction.
+	private static final Pattern PERSON_PATTERN = Pattern.compile(
+			"^\\s*personne\\s*\\(\\s*([A-Za-z0-9]+)\\s*\\)\\s*\\.\\s*$");
+	private static final Pattern ROOM_PATTERN = Pattern.compile(
+			"^\\s*chambre\\s*\\(\\s*([A-Za-z0-9]+)\\s*\\)\\s*\\.\\s*$");
+	private static final Pattern RELATION_PATTERN = Pattern.compile(
+			"^\\s*deteste\\s*\\(\\s*([A-Za-z0-9]+)\\s*,\\s*([A-Za-z0-9]+)\\s*\\)\\s*\\.\\s*$");
+	private static final Pattern PREFERENCES_PATTERN = Pattern.compile(
+			"^\\s*preferences\\s*\\((.*?)\\)\\s*\\.\\s*$");
+
+	/**
+	 * Lit le fichier et construit la configuration du groupe.
+	 *
+	 * @param filePath chemin du fichier de configuration
+	 * @return configuration prête pour la construction d'une affectation
+	 * @throws IOException si le fichier ne peut pas être lu
+	 * @throws IllegalArgumentException si le fichier contient une erreur de format
+	 */
+	public Configuration read(Path filePath) throws IOException {
+		List<PersonInput> people = new ArrayList<>();
+		List<RoomInput> rooms = new ArrayList<>();
+		List<RelationInput> relations = new ArrayList<>();
+		List<PreferenceInput> preferences = new ArrayList<>();
+		Map<String, Integer> personLines = new LinkedHashMap<>();
+		Map<String, Integer> roomLines = new LinkedHashMap<>();
+
+		// On lit le fichier ligne par ligne.
+		// Les sections sont dans l'ordre : personnes (0), chambres (1), relations (2), préférences (3).
+		int section = 0;
+		List<String> lines = Files.readAllLines(filePath);
+		for (int index = 0; index < lines.size(); index++) {
+			String line = lines.get(index);
+			int lineNumber = index + 1;
+			if (line.isBlank()) {
+				continue;
+			}
+
+			// Vérifie si la ligne correspond à une personne, une chambre, une relation ou des préférences.
+			// Et effectue les validations nécessaires pour chaque type d'entrée.
+
+			Matcher matcher = PERSON_PATTERN.matcher(line);
+			if (matcher.matches()) {
+				if (section != 0) {
+					throw error(lineNumber, "les personnes doivent être définies avant les chambres", line);
+				}
+				String name = matcher.group(1);
+				if (personLines.putIfAbsent(name, lineNumber) != null) {
+					throw error(lineNumber, "la personne « " + name + " » est définie plusieurs fois", line);
+				}
+				if (people.size() == 26) {
+					throw error(lineNumber, "le programme accepte au maximum 26 personnes", line);
+				}
+				people.add(new PersonInput(name, lineNumber, line));
+				continue;
+			}
+
+			matcher = ROOM_PATTERN.matcher(line);
+			if (matcher.matches()) {
+				if (section > 1) {
+					throw error(lineNumber, "les chambres doivent être définies avant les relations", line);
+				}
+				section = 1;
+				String name = matcher.group(1);
+				if (roomLines.putIfAbsent(name, lineNumber) != null) {
+					throw error(lineNumber, "la chambre « " + name + " » est définie plusieurs fois", line);
+				}
+				rooms.add(new RoomInput(name, lineNumber, line));
+				continue;
+			}
+
+			matcher = RELATION_PATTERN.matcher(line);
+			if (matcher.matches()) {
+				if (section == 0) {
+					throw error(lineNumber, "les chambres doivent être définies avant les relations", line);
+				}
+				if (section > 2) {
+					throw error(lineNumber, "les relations doivent être définies avant les préférences", line);
+				}
+				section = 2;
+				relations.add(new RelationInput(matcher.group(1), matcher.group(2), lineNumber, line));
+				continue;
+			}
+
+			matcher = PREFERENCES_PATTERN.matcher(line);
+			if (matcher.matches()) {
+				if (section == 0) {
+					throw error(lineNumber, "les chambres doivent être définies avant les préférences", line);
+				}
+				section = 3;
+				String[] arguments = matcher.group(1).split(",", -1);
+				if (arguments.length == 0) {
+					throw error(lineNumber, "la ligne de préférences doit contenir une personne", line);
+				}
+				List<String> preferenceArguments = new ArrayList<>();
+				for (String argument : arguments) {
+					String name = argument.trim();
+					if (!name.matches("[A-Za-z0-9]+")) {
+						throw error(lineNumber, "un nom dans les préférences est invalide", line);
+					}
+					preferenceArguments.add(name);
+				}
+				if (people.isEmpty() || preferenceArguments.size() != people.size() + 1) {
+					throw error(lineNumber, "une ligne de préférences doit contenir une personne et "
+							+ people.size() + " chambres", line);
+				}
+				preferences.add(new PreferenceInput(preferenceArguments, lineNumber, line));
+				continue;
+			}
+
+			throw error(lineNumber, "syntaxe invalide (mot-clé, parenthèses ou point final manquant)", line);
+		}
+
+		validateDefinitions(people, rooms, relations, preferences, personLines, roomLines);
+		return buildConfiguration(people, rooms, relations, preferences);
+	}
+
+	/**
+	 * Vérifie que toutes les personnes, chambres, relations et préférences sont correctement définies.
+	 *
+	 * @param people la liste des personnes
+	 * @param rooms la liste des chambres
+	 * @param relations la liste des relations
+	 * @param preferences la liste des préférences
+	 * @param personLines la correspondance entre les noms de personnes et leurs numéros de ligne
+	 * @param roomLines la correspondance entre les noms de chambres et leurs numéros de ligne
+	 */
+	private void validateDefinitions(List<PersonInput> people, List<RoomInput> rooms,
+			List<RelationInput> relations, List<PreferenceInput> preferences,
+			Map<String, Integer> personLines, Map<String, Integer> roomLines) {
+
+		if (people.isEmpty()) {
+			throw error(1, "aucune personne n'a été définie", "");
+		}
+		if (rooms.isEmpty()) {
+			throw error(1, "aucune chambre n'a été définie", people.get(0).sourceLine());
+		}
+		if (people.size() != rooms.size()) {
+			if (people.size() > rooms.size()) {
+				throw error(people.get(rooms.size()).lineNumber(),
+						"le nombre de chambres doit être égal au nombre de personnes",
+						people.get(rooms.size()).sourceLine());
+			}
+			throw error(rooms.get(people.size()).lineNumber(),
+					"le nombre de chambres doit être égal au nombre de personnes",
+					rooms.get(people.size()).sourceLine());
+		}
+
+		// Vérifie que toutes les relations et préférences font référence à des personnes et chambres définies, et qu'il n'y a pas de doublons.
+		
+		Set<String> peopleWithPreferences = new HashSet<>();
+		for (RelationInput relation : relations) {
+			if (!personLines.containsKey(relation.firstPerson())) {
+				throw error(relation.lineNumber(), "la personne « " + relation.firstPerson()
+						+ " » de la relation n'a pas été définie", relation.sourceLine());
+			}
+			if (!personLines.containsKey(relation.secondPerson())) {
+				throw error(relation.lineNumber(), "la personne « " + relation.secondPerson()
+						+ " » de la relation n'a pas été définie", relation.sourceLine());
+			}
+			if (relation.firstPerson().equals(relation.secondPerson())) {
+				throw error(relation.lineNumber(), "une personne ne peut pas se détester elle-même",
+						relation.sourceLine());
+			}
+		}
+
+		for (PreferenceInput preference : preferences) {
+			String person = preference.arguments().get(0);
+			if (!personLines.containsKey(person)) {
+				throw error(preference.lineNumber(), "la personne « " + person
+						+ " » des préférences n'a pas été définie", preference.sourceLine());
+			}
+			if (!peopleWithPreferences.add(person)) {
+				throw error(preference.lineNumber(), "les préférences de « " + person
+						+ " » sont définies plusieurs fois", preference.sourceLine());
+			}
+
+			List<String> preferredRooms = preference.arguments().subList(1, preference.arguments().size());
+			if (preferredRooms.size() != rooms.size()) {
+				throw error(preference.lineNumber(), "il faut indiquer exactement "
+						+ rooms.size() + " chambres dans les préférences", preference.sourceLine());
+			}
+			Set<String> seenRooms = new HashSet<>();
+			for (String room : preferredRooms) {
+				if (!roomLines.containsKey(room)) {
+					throw error(preference.lineNumber(), "la chambre « " + room
+							+ " » des préférences n'a pas été définie", preference.sourceLine());
+				}
+				if (!seenRooms.add(room)) {
+					throw error(preference.lineNumber(), "la chambre « " + room
+							+ " » apparaît plusieurs fois dans les préférences", preference.sourceLine());
+				}
+			}
+		}
+
+		// Vérifie que toutes les personnes ont défini leurs préférences.
+		for (PersonInput person : people) {
+			if (!peopleWithPreferences.contains(person.name())) {
+				throw error(person.lineNumber(), "les préférences de « " + person.name()
+						+ " » ne sont pas définies", person.sourceLine());
+			}
+		}
+
+		// Vérifie que les relations sont uniques (les relations sont symétriques).
+		Set<String> seenRelations = new HashSet<>();
+		for (RelationInput relation : relations) {
+			String first = relation.firstPerson();
+			String second = relation.secondPerson();
+			String key = first.compareTo(second) < 0 ? first + "\u0000" + second : second + "\u0000" + first;
+			if (!seenRelations.add(key)) {
+				throw error(relation.lineNumber(), "cette relation est déjà définie "
+						+ "(les relations sont symétriques)", relation.sourceLine());
+			}
+		}
+	}
+
+	/**
+	 * Construit la configuration du groupe à partir des données du fichier validées.
+	 *
+	 * @param people la liste des personnes
+	 * @param rooms la liste des chambres
+	 * @param relations la liste des relations
+	 * @param preferences la liste des préférences
+	 * @return configuration prête pour la construction d'une affectation
+	 */
+	private Configuration buildConfiguration(List<PersonInput> people, List<RoomInput> rooms,
+			List<RelationInput> relations, List<PreferenceInput> preferences) {
+		
+		Configuration configuration = new Configuration();
+		configuration.demarrer(people.size());
+
+		Map<String, Character> personIds = new LinkedHashMap<>();
+		for (int index = 0; index < people.size(); index++) {
+			personIds.put(people.get(index).name(), (char) ('A' + index));
+		}
+		Map<String, Integer> roomIds = new LinkedHashMap<>();
+		for (int index = 0; index < rooms.size(); index++) {
+			roomIds.put(rooms.get(index).name(), index + 1);
+		}
+
+		for (RelationInput relation : relations) {
+			if (!configuration.newRelation(personIds.get(relation.firstPerson()),
+					personIds.get(relation.secondPerson()))) {
+				throw error(relation.lineNumber(), "impossible d'ajouter cette relation", relation.sourceLine());
+			}
+		}
+
+		for (PreferenceInput preference : preferences) {
+			List<Integer> roomPreferences = preference.arguments().subList(1, preference.arguments().size())
+					.stream()
+					.map(roomIds::get)
+					.toList();
+			char personId = personIds.get(preference.arguments().get(0));
+			if (!configuration.setPreferences(personId, roomPreferences)) {
+				throw error(preference.lineNumber(), "les préférences ne sont pas valides",
+						preference.sourceLine());
+			}
+		}
+		return configuration;
+	}
+
+	private IllegalArgumentException error(int lineNumber, String message, String sourceLine) {
+		String lineContent = sourceLine.isEmpty() ? "(aucune ligne dans le fichier)" : "« " + sourceLine + " »";
+		return new IllegalArgumentException("Erreur à la ligne " + lineNumber + " : " + message
+				+ "\nContenu de la ligne : " + lineContent);
+	}
+
+	// Ces classes internes servent de petits conteneurs de donnees temporaires pour simplifier la gestion d'erreurs et la construction de la configuration.
+
+	private record PersonInput(String name, int lineNumber, String sourceLine) {
+	}
+
+	private record RoomInput(String name, int lineNumber, String sourceLine) {
+	}
+
+	private record RelationInput(String firstPerson, String secondPerson, int lineNumber, String sourceLine) {
+	}
+
+	private record PreferenceInput(List<String> arguments, int lineNumber, String sourceLine) {
+	}
+}

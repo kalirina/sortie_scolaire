@@ -46,11 +46,31 @@ Ouvrir un terminal depuis la racine du projet.
 Compiler les sources de la partie console, puis lancer la classe principale :
 
 ```bash
-javac -d bin $(find src/part_1 -name "*.java")
-java -cp bin part_1.Main
+javac -encoding UTF-8 -d bin $(find src/io src/model src/service src/console -name "*.java")
+java -cp bin console.Main
 ```
 
-Le programme affiche ensuite les instructions permettant de configurer les étudiants, leurs relations et leurs préférences.
+Sans argument, le programme affiche les instructions permettant de configurer les étudiants, leurs relations et leurs préférences.
+
+Pour charger la configuration depuis un fichier, indiquez son chemin en argument :
+
+```bash
+java -cp bin console.Main chemin/vers/configuration.txt
+```
+
+Le fichier doit contenir, dans cet ordre, les personnes, les chambres, les relations `deteste`, puis les préférences. Chaque définition doit se terminer par un point. Les noms ne peuvent contenir que des lettres et des chiffres. Exemple :
+
+```text
+personne(Alice).
+personne(Bob).
+chambre(Chambre1).
+chambre(Chambre2).
+deteste(Alice,Bob).
+preferences(Alice,Chambre2,Chambre1).
+preferences(Bob,Chambre1,Chambre2).
+```
+
+Les lignes vides sont autorisées. Le programme vérifie la syntaxe, l'ordre, les doublons, les références aux personnes et chambres, ainsi que le nombre de définitions. En cas d'erreur, il indique la ligne concernée. Le modèle actuel de l'application limite le groupe à 26 personnes.
 
 ### Interface graphique (frontend JavaFX)
 
