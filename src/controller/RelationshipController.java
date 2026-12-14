@@ -38,6 +38,11 @@ public class RelationshipController {
         MainApp.switchScene("/ressources/fxml/home.fxml");
     }
 
+    @FXML
+    private void handleConfirm() throws IOException{
+        MainApp.switchScene("/ressources/fxml/preferences.fxml");
+    }
+
     private StudentNode createStudentNode(Student student){
         StudentNode node = new StudentNode(student, getStudentRadius());
         node.setOnMouseClicked(event->handleStudentClick(student));

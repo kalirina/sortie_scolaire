@@ -1,0 +1,28 @@
+.room-node {
+    -fx-cursor: hand;
+    -room-color: #1497A5;
+}
+
+.room-shape {
+    -fx-fill: -room-color;
+    -fx-stroke: derive(-room-color, -25%);
+    -fx-stroke-width: 1;
+    -fx-stroke-type: inside;
+    -fx-arc-width: 10;
+    -fx-arc-height: 10;
+}
+
+.room-label {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.room-node:hover .room-shape {
+    -fx-fill: derive(-room-color, 30%);
+}
+
+.room-node:pressed {
+    -fx-scale-x: 0.90;
+    -fx-scale-y: 0.90;
+}
