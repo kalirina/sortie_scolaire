@@ -3,6 +3,9 @@ package view;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.Dragboard;
+import javafx.scene.input.TransferMode;
 
 import model.Student;
 
@@ -47,7 +50,7 @@ public class PreferenceRow extends HBox{
             RoomNode room = new RoomNode(
                     preferences.get(i), ROOM_SIZE
             );
-
+            configureDragAndDrop(room);
             roomsContainer.getChildren().add(room);
 
             if (i < preferences.size() - 1) {
@@ -67,6 +70,36 @@ public class PreferenceRow extends HBox{
     /* List of preferences getter */
     public List<Integer> getPreferences() {
         return new ArrayList<>(preferences);
+    }
+
+    /* Déplace une chambre vers une nouvelle position dans la liste des préférences */
+    private void moveRoom(int from, int to){
+        if (from==to){
+            return;
+        }
+
+        int roomId = preferences.remove(from);
+        preferences.add(to, roomId);
+        generateRooms();
+    }
+
+    /* Drag and drop configuration des chambres */
+    private void configureDragAndDrop(RoomNode room){
+        room.setOnDragDetected(event->{
+            Dragboard dragboard = room.startDragAndDrop(TransferMode.MOVE);
+            ClipboardContent content = new ClipboardContent();
+
+            content.putString(String.valueOf(room.getRoomId()));
+            dragboard.setContent(content);
+            dragboard.setDragView(room.snapshot(null,null));
+
+            room.setOpacity(0.4);
+            event.consume();
+        });
+        room.setOnDragDone(event -> {
+            room.setOpacity(1.0);
+            event.consume();
+        });
     }
 }
 
