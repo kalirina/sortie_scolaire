@@ -100,6 +100,26 @@ public class PreferenceRow extends HBox{
             room.setOpacity(1.0);
             event.consume();
         });
+        room.setOnDragOver(event -> {
+            if (event.getGestureSource() instanceof RoomNode source && source != room && source.getParent() == roomsContainer) { // if is RoomNode and not same room and belongs to same RoomContainer (forbidden between rows)
+                event.acceptTransferModes(TransferMode.MOVE);
+            }
+            event.consume();
+        });
+        room.setOnDragDropped(event -> {
+            boolean success = false;
+            if (event.getGestureSource() instanceof RoomNode source && source != room && source.getParent() == roomsContainer) {
+                int from = preferences.indexOf(source.getRoomId());
+                int to = preferences.indexOf(room.getRoomId());
+
+                if (from != -1 && to != -1) {
+                    moveRoom(from, to);
+                    success = true;
+                }
+            }
+            event.setDropCompleted(success);
+            event.consume();
+        });
     }
 }
 
