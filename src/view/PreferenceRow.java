@@ -77,8 +77,12 @@ public class PreferenceRow extends HBox{
 
         studentCell.setViewOrder(-1);
 
-        for (int i = 1; i <= n; i++) {
-            preferences.add(i);
+        if (student.getPreferences().size() == n) {
+            preferences.addAll(student.getPreferences());
+        } else {
+            for (int i = 1; i <= n; i++) {
+                preferences.add(i);
+            }
         }
         getChildren().addAll(studentCell, roomsContainer);
         generateRooms();
@@ -194,7 +198,7 @@ public class PreferenceRow extends HBox{
 
             if (event.getGestureSource() instanceof RoomNode source && source.getParent() == roomsContainer && dragFrom != -1) {
                 event.acceptTransferModes(TransferMode.MOVE);
-                int target = getTargetIndex(event);
+                int target = getTargetIndex(event.getSceneX(), event.getSceneY());
                 updateDragPreview(target);
             }
             event.consume();
@@ -203,7 +207,7 @@ public class PreferenceRow extends HBox{
         roomsContainer.setOnDragDropped(event -> {
             boolean success = false;
             if (event.getGestureSource() instanceof RoomNode source && source.getParent() == roomsContainer && dragFrom != -1) {
-                int target = getTargetIndex(event);
+                int target = getTargetIndex(event.getSceneX(), event.getSceneY());
                 resetAnimations();
                 moveRoom(dragFrom, target);
                 success = true;
@@ -296,19 +300,40 @@ public class PreferenceRow extends HBox{
     }
 
     /**
-     * Détermine la position cible à partir
-     * des coordonnées du curseur.
+     * Détermine la position cible à partir des coordonnées du curseur.
      *
-     * @param event événement de glisser-déposer
+     * @param sceneX coordonnée horizontale du curseur
+     * @param sceneY coordonnée verticale du curseur
      * @return indice de destination
      */
-    private int getTargetIndex(DragEvent event) {
-        double x = roomsContainer.sceneToLocal(event.getSceneX(), event.getSceneY()).getX();
+    private int getTargetIndex(double sceneX, double sceneY) {
+        double x = roomsContainer.sceneToLocal(sceneX, sceneY).getX();
         Node first = roomsContainer.getChildren().get(0);
         double firstCenter = first.getLayoutX() + first.getLayoutBounds().getWidth()/2;
         double step = getRoomStep();
         int target = (int)Math.round((x-firstCenter)/step);
 
         return Math.max(0, Math.min(preferences.size() - 1, target));
+    }
+
+    /**
+     * Indique si une chambre est en cours de déplacement.
+     *
+     * @return true si un déplacement est en cours
+     */
+    public boolean isDragging() {
+        return dragFrom != -1;
+    }
+
+    /**
+     * Actualise l'aperçu du déplacement pendant le défilement.
+     *
+     * @param sceneX coordonnée horizontale du curseur
+     * @param sceneY coordonnée verticale du curseur
+     */
+    public void updateScrollPreview(double sceneX, double sceneY) {
+        if (isDragging()) {
+            updateDragPreview(getTargetIndex(sceneX, sceneY));
+        }
     }
 }
