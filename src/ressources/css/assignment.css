@@ -1,0 +1,18 @@
+.score-panel {
+    -fx-background-color: #F5F5F5;
+    -fx-background-radius: 12;
+    -fx-border-color: #D0D0D0;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 8 15;
+}
+.score-title {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #555555;
+}
+.score-value {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #D32F2F;
+}
