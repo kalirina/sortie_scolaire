@@ -33,6 +33,12 @@
     -fx-scale-y: 0.90;
 }
 
+.student-node:jealous .student-shape {
+    -fx-stroke: #D32F2F;
+    -fx-stroke-width: 3.5;
+    -fx-effect: dropshadow(gaussian, #FF3030, 15, 0.6, 0, 0);
+}
+
 .student-a { -student-color: #B21F1F; }
 .student-b { -student-color: #1976C2; }
 .student-c { -student-color: #238029; }
@@ -58,4 +64,4 @@
 .student-w { -student-color: #6F0B0B; }
 .student-x { -student-color: #AFB42B; }
 .student-y { -student-color: #422b25; }
-.student-z { -student-color: #263136; }
+.student-z { -student-color: #1f343a; }

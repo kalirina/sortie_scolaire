@@ -79,7 +79,7 @@ public class PreferencesController {
      * Valide la configuration des préférences.
      */
     @FXML
-    private void handleConfirm() {
+    private void handleConfirm() throws IOException {
         if (!savePreferences()) {
             Alert alert = new Alert(Alert.AlertType.ERROR);
             alert.setTitle("Erreur");
@@ -88,11 +88,7 @@ public class PreferencesController {
             alert.showAndWait();
             return;
         }
-        for (Student student : MainApp.config.getStudents()) {
-            System.out.println(student.getId() + " : " + student.getPreferences());
-        }
-
-        //TODO : afficher la répartition des chambres
+        MainApp.switchScene("/ressources/fxml/assignment.fxml");
     }
 
     /**

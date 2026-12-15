@@ -30,6 +30,8 @@ public class PreferenceRow extends HBox{
     private final List<Integer> preferences;
     private final HBox roomsContainer;
     private final StackPane studentCell;
+    private final StudentNode studentNode;
+    private final boolean editable;
 
     private static final double ROOM_SIZE = 50;
     private static final double STUDENT_RADIUS = 20;
@@ -43,13 +45,25 @@ public class PreferenceRow extends HBox{
     private static final double ANIMATION_DURATION = 150;
 
     /**
-     * Crée une ligne de préférences pour un étudiant.
+     * Crée une ligne de préférences modifiable pour un étudiant.
      *
      * @param student étudiant concerné
      * @param n nombre de chambres
      */
     public PreferenceRow(Student student, int n) {
+        this(student, n, true);
+    }
+
+    /**
+     * Crée une ligne de préférences pour un étudiant.
+     *
+     * @param student étudiant concerné
+     * @param n nombre de chambres
+     * @param editable true si les préférences sont modifiables
+     */
+    public PreferenceRow(Student student, int n, boolean editable) {
         this.student = student;
+        this.editable = editable;
         this.preferences = new ArrayList<>();
         this.roomsContainer = new HBox(10);
 
@@ -62,7 +76,7 @@ public class PreferenceRow extends HBox{
 
         roomsContainer.setAlignment(Pos.CENTER_LEFT);
 
-        StudentNode studentNode = new StudentNode(student, STUDENT_RADIUS);
+        studentNode = new StudentNode(student, STUDENT_RADIUS);
 
         studentCell = new StackPane(studentNode);
         studentCell.getStyleClass().add("sticky-student");
@@ -84,9 +98,13 @@ public class PreferenceRow extends HBox{
                 preferences.add(i);
             }
         }
+
         getChildren().addAll(studentCell, roomsContainer);
         generateRooms();
-        configureContainerDragAndDrop();
+
+        if (editable) {
+            configureContainerDragAndDrop();
+        }
     }
 
     /**
@@ -98,7 +116,11 @@ public class PreferenceRow extends HBox{
         for (int i = 0; i < preferences.size(); i++) {
 
             RoomNode room = new RoomNode(preferences.get(i), ROOM_SIZE);
-            configureDragAndDrop(room);
+
+            if (editable) {
+                configureDragAndDrop(room);
+            }
+
             roomsContainer.getChildren().add(room);
 
             if (i < preferences.size() - 1) {
@@ -129,8 +151,7 @@ public class PreferenceRow extends HBox{
     }
 
     /**
-     * Maintient l'étudiant visible à gauche lors du
-     * défilement horizontal.
+     * Maintient l'étudiant visible à gauche lors du défilement horizontal.
      *
      * @param offset décalage horizontal en pixels
      */
@@ -139,8 +160,7 @@ public class PreferenceRow extends HBox{
     }
 
     /**
-     * Déplace une chambre vers une nouvelle position
-     * dans la liste des préférences.
+     * Déplace une chambre vers une nouvelle position dans la liste des préférences.
      *
      * @param from indice de départ
      * @param to indice de destination
@@ -190,8 +210,7 @@ public class PreferenceRow extends HBox{
     }
 
     /**
-     * Configure la réception du glisser-déposer
-     * au niveau de la ligne.
+     * Configure la réception du glisser-déposer au niveau de la ligne.
      */
     private void configureContainerDragAndDrop() {
         roomsContainer.setOnDragOver(event -> {
@@ -239,8 +258,7 @@ public class PreferenceRow extends HBox{
     }
 
     /**
-     * Arrête les animations et réinitialise
-     * la position visuelle des chambres.
+     * Arrête les animations et réinitialise la position visuelle des chambres.
      */
     public void resetAnimations() {
         for (TranslateTransition transition : animations.values()){
@@ -268,8 +286,7 @@ public class PreferenceRow extends HBox{
     }
 
     /**
-     * Actualise l'aperçu du déplacement des chambres
-     * sans modifier la liste des préférences.
+     * Actualise l'aperçu du déplacement des chambres sans modifier la liste des préférences.
      *
      * @param target indice de destination provisoire
      */
@@ -335,5 +352,27 @@ public class PreferenceRow extends HBox{
         if (isDragging()) {
             updateDragPreview(getTargetIndex(sceneX, sceneY));
         }
+    }
+
+    /**
+     * Met en évidence la chambre attribuée à l'étudiant.
+     *
+     * @param roomId identifiant de la chambre attribuée
+     */
+    public void setAssignedRoom(int roomId) {
+        for (Node node : roomsContainer.getChildren()) {
+            if (node instanceof RoomNode room) {
+                room.setAssigned(room.getRoomId() == roomId);
+            }
+        }
+    }
+
+    /**
+     * Actualise l'état de jalousie de l'étudiant.
+     *
+     * @param jealous true si l'étudiant est jaloux
+     */
+    public void setJealous(boolean jealous) {
+        studentNode.setJealous(jealous);
     }
 }
