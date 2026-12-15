@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.PreferencesController">
+<BorderPane maxHeight="-Infinity" stylesheets="@../css/preferences.css" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.PreferencesController">
    <top>
       <VBox alignment="CENTER" prefWidth="100.0" spacing="10.0" styleClass="page-header" BorderPane.alignment="CENTER">
          <children>
@@ -19,7 +19,12 @@
                   <Font name="System Bold" size="24.0" />
                </font>
             </Label>
-            <Label styleClass="page-instruction" text="Classez les chambres par ordre de préférence">
+            <Label styleClass="page-instruction" text="Glissez-déposez les chambres pour définir l'ordre de préférence." wrapText="true">
+               <font>
+                  <Font size="14.0" />
+               </font>
+            </Label>
+            <Label styleClass="page-instruction" text="Appuyez sur Échap (Esc) pour annuler le déplacement en cours." wrapText="true">
                <font>
                   <Font size="14.0" />
                </font>
@@ -31,11 +36,11 @@
       </VBox>
    </top>
    <center>
-      <ScrollPane fitToWidth="true" prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
+      <ScrollPane fx:id="roomsScrollPane" fitToWidth="true" hbarPolicy="AS_NEEDED" vbarPolicy="AS_NEEDED">
          <content>
-            <VBox fx:id="preferencesContainer" prefHeight="200.0" prefWidth="100.0" spacing="15.0">
+            <VBox fx:id="preferencesContainer" spacing="0.0">
                <padding>
-                  <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                  <Insets bottom="0.0" left="0" right="20.0" top="0.0" />
                </padding>
             </VBox>
          </content>
