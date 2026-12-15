@@ -8,7 +8,6 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
-import javafx.scene.input.DragEvent;
 import javafx.animation.TranslateTransition;
 import javafx.scene.paint.Color;
 import javafx.util.Duration;
@@ -20,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
+import java.util.function.IntConsumer;
 
 /**
  * Représentation graphique des préférences d'un étudiant.
@@ -374,5 +374,18 @@ public class PreferenceRow extends HBox{
      */
     public void setJealous(boolean jealous) {
         studentNode.setJealous(jealous);
+    }
+
+    /**
+     * Configure l'action lors d'un clic sur une chambre.
+     *
+     * @param action action recevant l'identifiant de la chambre
+     */
+    public void setOnRoomClick(IntConsumer action) {
+        for (Node node : roomsContainer.getChildren()) {
+            if (node instanceof RoomNode room) {
+                room.setOnMouseClicked(event -> action.accept(room.getRoomId()));
+            }
+        }
     }
 }

@@ -14,6 +14,7 @@ import view.PreferenceRow;
 
 import java.io.IOException;
 import java.util.Set;
+import java.util.Map;
 
 /**
  * Contrôleur de l'interface de répartition des chambres.
@@ -50,9 +51,12 @@ public class AssignmentController {
      */
     private void generateAssignment() {
         preferencesContainer.getChildren().clear();
+
         int n = MainApp.config.getN();
+
         for (Student student : MainApp.config.getStudents()) {
             PreferenceRow row = new PreferenceRow(student, n, false);
+            row.setOnRoomClick(roomId -> handleRoomClick(student.getId(), roomId));
             preferencesContainer.getChildren().add(row);
         }
     }
@@ -73,6 +77,26 @@ public class AssignmentController {
         }
 
         updateScore(jealousStudents.size());
+    }
+
+    /**
+     * Échange la chambre de l'étudiant avec celle de l'occupant de la chambre sélectionnée.
+     *
+     * @param studentId identifiant de l'étudiant
+     * @param roomId identifiant de la chambre sélectionnée
+     */
+    private void handleRoomClick(char studentId, int roomId) {
+        if (assignment.roomOf(studentId) == roomId) {
+            return;
+        }
+
+        for (Map.Entry<Character, Integer> entry : assignment.getAssignments().entrySet()) {
+            if (entry.getValue() == roomId) {
+                assignment.swap(studentId, entry.getKey());
+                updateAssignment();
+                return;
+            }
+        }
     }
 
     /**

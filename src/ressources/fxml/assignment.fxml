@@ -20,9 +20,9 @@
    <top>
       <StackPane prefHeight="120.0" styleClass="page-header">
          <children>
-            <Label styleClass="page-title" text="Répartition des chambres" StackPane.alignment="TOP_CENTER">
+            <Label text="Cliquez sur une chambre pour modifier l'affectation." styleClass="page-instruction" StackPane.alignment="BOTTOM_LEFT">
                <font>
-                  <Font name="System Bold" size="24.0"/>
+                  <Font size="14.0"/>
                </font>
             </Label>
             <VBox alignment="CENTER" spacing="5.0" maxWidth="140.0" maxHeight="-Infinity" styleClass="score-panel" StackPane.alignment="BOTTOM_RIGHT">
