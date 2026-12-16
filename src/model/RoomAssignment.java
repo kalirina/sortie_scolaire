@@ -13,6 +13,11 @@ public class RoomAssignment {
 	private final Set<Character> validStudentIds;
 	private final int roomCount;
 
+    /**
+     * Crée une affectation vide pour les étudiants de la configuration.
+     *
+     * @param configuration configuration définissant les étudiants et les chambres
+     */
     public RoomAssignment(Configuration configuration) {
         validStudentIds = Set.copyOf(configuration.getStudentIds());
         roomCount = configuration.getNumberStudents();
@@ -84,6 +89,11 @@ public class RoomAssignment {
         return room;
     }
 
+    /**
+     * Retourne les affectations actuelles.
+     *
+     * @return une copie non modifiable des affectations
+     */
     public Map<Character, Integer> getAssignments() {
         return Collections.unmodifiableMap(new LinkedHashMap<>(assignments));
     }

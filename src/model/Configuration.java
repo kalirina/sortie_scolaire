@@ -15,22 +15,48 @@ public class Configuration {
 	private Map<Character, Student> students = new LinkedHashMap<>();
 	private Set<Relation> relations = new LinkedHashSet<>();
 
+	/**
+	 * Retourne le nombre d'étudiants de la configuration.
+	 *
+	 * @return le nombre d'étudiants
+	 */
 	public int getNumberStudents() {
 		return students.size();
 	}
 
+	/**
+	 * Retourne les identifiants des étudiants.
+	 *
+	 * @return la liste des identifiants
+	 */
 	public List<Character> getStudentIds() {
 		return List.copyOf(students.keySet());
 	}
 
+	/**
+	 * Retourne les étudiants de la configuration.
+	 *
+	 * @return la liste des étudiants
+	 */
 	public List<Student> getStudents() {
 		return List.copyOf(students.values());
 	}
 
+	/**
+	 * Recherche un étudiant par son identifiant.
+	 *
+	 * @param id identifiant de l'étudiant
+	 * @return l'étudiant correspondant, ou {@code null} s'il n'existe pas
+	 */
 	public Student getStudent(char id) {
 		return students.get(normalizeId(id));
 	}
 
+	/**
+	 * Retourne les relations de la configuration.
+	 *
+	 * @return l'ensemble des relations
+	 */
 	public Set<Relation> getRelations() {
 		return Collections.unmodifiableSet(new LinkedHashSet<>(relations));
 	}

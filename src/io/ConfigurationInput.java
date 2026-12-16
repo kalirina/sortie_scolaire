@@ -82,6 +82,11 @@ public class ConfigurationInput {
 	/**
 	 * Analyse et enregistre une ligne de définition de personne.
 	 *
+	 * @param line ligne à analyser
+	 * @param lineNumber numéro de la ligne dans le fichier
+	 * @param section section actuelle du fichier
+	 * @param people personnes déjà lues
+	 * @param personLines lignes où les personnes sont définies
 	 * @return {@code true} si la ligne définit une personne
 	 */
 	private boolean parsePersonLine(String line, int lineNumber, int section,
@@ -107,6 +112,11 @@ public class ConfigurationInput {
 	/**
 	 * Analyse et enregistre une ligne de définition de chambre.
 	 *
+	 * @param line ligne à analyser
+	 * @param lineNumber numéro de la ligne dans le fichier
+	 * @param section section actuelle du fichier
+	 * @param rooms chambres déjà lues
+	 * @param roomLines lignes où les chambres sont définies
 	 * @return {@code true} si la ligne définit une chambre
 	 */
 	private boolean parseRoomLine(String line, int lineNumber, int section,
@@ -129,6 +139,10 @@ public class ConfigurationInput {
 	/**
 	 * Analyse et enregistre une ligne de définition de relation.
 	 *
+	 * @param line ligne à analyser
+	 * @param lineNumber numéro de la ligne dans le fichier
+	 * @param section section actuelle du fichier
+	 * @param relations relations déjà lues
 	 * @return {@code true} si la ligne définit une relation
 	 */
 	private boolean parseRelationLine(String line, int lineNumber, int section, List<RelationInput> relations) {
@@ -149,6 +163,11 @@ public class ConfigurationInput {
 	/**
 	 * Analyse et enregistre une ligne de définition de préférences.
 	 *
+	 * @param line ligne à analyser
+	 * @param lineNumber numéro de la ligne dans le fichier
+	 * @param section section actuelle du fichier
+	 * @param people personnes déjà lues
+	 * @param preferences préférences déjà lues
 	 * @return {@code true} si la ligne définit des préférences
 	 */
 	private boolean parsePreferenceLine(String line, int lineNumber, int section, List<PersonInput> people,
@@ -200,7 +219,12 @@ public class ConfigurationInput {
 		validateUniqueRelations(relations);
 	}
 
-	/** Vérifie que le fichier contient autant de personnes que de chambres. */
+	/**
+	 * Vérifie que le fichier contient autant de personnes que de chambres.
+	 *
+	 * @param people personnes définies dans le fichier
+	 * @param rooms chambres définies dans le fichier
+	 */
 	private void validatePeopleAndRooms(List<PersonInput> people, List<RoomInput> rooms) {
 		if (people.isEmpty()) {
 			throw error(1, "aucune personne n'a été définie", "");
@@ -220,7 +244,12 @@ public class ConfigurationInput {
 		}
 	}
 
-	/** Vérifie que les relations font référence à des personnes définies et distinctes. */
+	/**
+	 * Vérifie que les relations font référence à des personnes définies et distinctes.
+	 *
+	 * @param relations relations à vérifier
+	 * @param personLines lignes où les personnes sont définies
+	 */
 	private void validateRelations(List<RelationInput> relations, Map<String, Integer> personLines) {
 		for (RelationInput relation : relations) {
 			if (!personLines.containsKey(relation.firstPerson())) {
@@ -238,7 +267,15 @@ public class ConfigurationInput {
 		}
 	}
 
-	/** Vérifie que les préférences sont valides et définies pour chaque personne. */
+	/**
+	 * Vérifie que les préférences sont valides et définies pour chaque personne.
+	 *
+	 * @param people personnes définies dans le fichier
+	 * @param rooms chambres définies dans le fichier
+	 * @param preferences préférences à vérifier
+	 * @param personLines lignes où les personnes sont définies
+	 * @param roomLines lignes où les chambres sont définies
+	 */
 	private void validatePreferences(List<PersonInput> people, List<RoomInput> rooms,
 			List<PreferenceInput> preferences, Map<String, Integer> personLines, Map<String, Integer> roomLines) {
 		Set<String> peopleWithPreferences = new HashSet<>();
@@ -279,7 +316,11 @@ public class ConfigurationInput {
 		}
 	}
 
-	/** Vérifie qu'une même relation n'est pas définie plusieurs fois. */
+	/**
+	 * Vérifie qu'une même relation n'est pas définie plusieurs fois.
+	 *
+	 * @param relations relations à vérifier
+	 */
 	private void validateUniqueRelations(List<RelationInput> relations) {
 		Set<String> seenRelations = new HashSet<>();
 		for (RelationInput relation : relations) {
@@ -338,6 +379,14 @@ public class ConfigurationInput {
 		return configuration;
 	}
 
+	/**
+	 * Crée une erreur de format avec le numéro et le contenu de la ligne concernée.
+	 *
+	 * @param lineNumber numéro de la ligne concernée
+	 * @param message description de l'erreur
+	 * @param sourceLine contenu de la ligne concernée
+	 * @return l'exception décrivant l'erreur
+	 */
 	private IllegalArgumentException error(int lineNumber, String message, String sourceLine) {
 		String lineContent = sourceLine.isEmpty() ? "(aucune ligne dans le fichier)" : "« " + sourceLine + " »";
 		return new IllegalArgumentException("Erreur à la ligne " + lineNumber + " : " + message
@@ -346,15 +395,44 @@ public class ConfigurationInput {
 
 	// Ces classes internes servent de petits conteneurs de donnees temporaires pour simplifier la gestion d'erreurs et la construction de la configuration.
 
+	/**
+	 * Représente une personne lue dans le fichier.
+	 *
+	 * @param name nom de la personne
+	 * @param lineNumber numéro de la ligne source
+	 * @param sourceLine contenu de la ligne source
+	 */
 	private record PersonInput(String name, int lineNumber, String sourceLine) {
 	}
 
+	/**
+	 * Représente une chambre lue dans le fichier.
+	 *
+	 * @param name nom de la chambre
+	 * @param lineNumber numéro de la ligne source
+	 * @param sourceLine contenu de la ligne source
+	 */
 	private record RoomInput(String name, int lineNumber, String sourceLine) {
 	}
 
+	/**
+	 * Représente une relation lue dans le fichier.
+	 *
+	 * @param firstPerson nom du premier étudiant
+	 * @param secondPerson nom du second étudiant
+	 * @param lineNumber numéro de la ligne source
+	 * @param sourceLine contenu de la ligne source
+	 */
 	private record RelationInput(String firstPerson, String secondPerson, int lineNumber, String sourceLine) {
 	}
 
+	/**
+	 * Représente une ligne de préférences lue dans le fichier.
+	 *
+	 * @param arguments noms de la personne et des chambres classés par préférence
+	 * @param lineNumber numéro de la ligne source
+	 * @param sourceLine contenu de la ligne source
+	 */
 	private record PreferenceInput(List<String> arguments, int lineNumber, String sourceLine) {
 	}
 }
