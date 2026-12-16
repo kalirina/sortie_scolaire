@@ -84,7 +84,7 @@ ce que etait developpe lors de la 1 partie et apres
 
 ### Composants principaux :
 
-UML Class Diagram + explanation of developpement choises (Optional, record, pattern) -> maybe move to javadoc
+Diagramme de classes UML et explication des choix de développement (types Optional, record et patrons de conception) : à déplacer éventuellement vers la Javadoc.
 
 ### Interface utilisateur :
 

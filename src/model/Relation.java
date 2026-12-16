@@ -74,7 +74,7 @@ public class Relation {
 
 	@Override
 	public int hashCode() {
-		// Pour éviter que l'ordre des étudiants dans la relation n'affecte le hashcode
+		// Pour éviter que l'ordre des étudiants dans la relation n'affecte le code de hachage
 		char first = (char) Math.min(firstStudentId, secondStudentId);
 		char second = (char) Math.max(firstStudentId, secondStudentId);
 		return Objects.hash(first, second);	

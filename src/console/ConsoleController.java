@@ -83,7 +83,7 @@ public class ConsoleController {
 								added = configuration.newRelation(
 										studentPair.firstStudentId(), studentPair.secondStudentId());
 							}
-							System.out.println(added ? "Relation ajouté" : "Invalid answer");
+							System.out.println(added ? "Relation ajouté" : "Réponse invalide");
 						}
 					}
 					case "2" -> {
@@ -112,7 +112,7 @@ public class ConsoleController {
 							System.out.println("Les préférnces ne sont pas définies pour toutes les personnes");
 						}
 					}
-					default -> System.out.println("Invalid answer");
+					default -> System.out.println("Réponse invalide");
 				}
 			}
 		}
@@ -146,16 +146,16 @@ public class ConsoleController {
 						changed = swapIfValid(configuration, assignment,
 								studentPair.firstStudentId(), studentPair.secondStudentId());
 					}
-					System.out.println(changed ? "Echange effectué" : "Invalid answer");
+					System.out.println(changed ? "Echange effectué" : "Réponse invalide");
 				}
 				}
 				case "2" -> printScore(scoreCalculator, configuration, assignment);
 				case "3" -> {
-					System.out.println("Construction finished");
+					System.out.println("Configuration terminée");
 					sc.close();
 					return;
 				}
-				default -> System.out.println("Invalid answer");
+				default -> System.out.println("Réponse invalide");
 			}
 		}
 	}
