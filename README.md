@@ -24,21 +24,35 @@ Ce projet consiste à développer un logiciel permettant de gérer les relations
 
 Ouvrir un terminal depuis la racine du projet.
 
-### Mode terminal
+### Mode console
 
-Compiler les sources de la partie console, puis lancer la classe principale :
+Depuis la racine du projet, compiler et lancer la console :
 
 ```bash
-javac -encoding UTF-8 -d bin $(find src/io src/model src/service src/console -name "*.java")
-java -cp bin console.Main
+make compile-console
+make run-console
 ```
 
 Sans argument, le programme affiche les instructions permettant de configurer les étudiants, leurs relations et leurs préférences.
 
-Pour charger la configuration depuis un fichier, indiquez son chemin en argument :
+Pour charger la configuration depuis un fichier, indiquez son chemin avec `ARGS` :
 
 ```bash
-java -cp bin console.Main chemin/vers/configuration.txt
+make run-console ARGS="chemin/vers/configuration.txt"
+```
+
+Vous pouvez aussi compiler et lancer la console sans Makefile, depuis la racine du projet :
+
+```bash
+mkdir -p bin/console
+javac -encoding UTF-8 -d bin/console $(find src/io src/model src/service src/console -name "*.java")
+java -cp bin/console console.Main
+```
+
+Pour charger un fichier de configuration sans Makefile, ajoutez son chemin à la commande de lancement :
+
+```bash
+java -cp bin/console console.Main chemin/vers/configuration.txt
 ```
 
 Le fichier doit contenir, dans cet ordre, les personnes, les chambres, les relations `deteste`, puis les préférences. Chaque définition doit se terminer par un point. Les noms ne peuvent contenir que des lettres et des chiffres. Exemple :
@@ -57,15 +71,25 @@ Les lignes vides sont autorisées. Le programme vérifie la syntaxe, l'ordre, le
 
 ### Interface graphique (frontend JavaFX)
 
-En cours de développement.
+Pour compiler et lancer l'interface :
+
+```bash
+make compile-frontend
+make run-frontend
+```
+
+Le Makefile cherche JavaFX dans `$(HOME)/javafx-sdk-21/lib` par défaut. Si le SDK est installé ailleurs, indiquez son dossier `lib` :
+
+```bash
+make run-frontend JAVAFX_LIB="/chemin/vers/javafx-sdk/lib"
+```
 
 ### Javadoc
 
 À partir de la racine du projet, générer la documentation HTML :
 
 ```bash
-javadoc -d docs -encoding UTF-8 -charset UTF-8 -docencoding UTF-8 \
-  -private -sourcepath src -subpackages console:io:model:service
+make javadoc
 ```
 
 La documentation est créée dans le dossier `docs/`. Ouvrir ensuite `docs/index.html` dans un navigateur avec :
@@ -75,6 +99,14 @@ open docs/index.html
 ```
 
 L'option `-private` inclut également les méthodes privées dans la documentation.
+
+### Nettoyage
+
+Pour supprimer les fichiers compilés et la documentation générée :
+
+```bash
+make clean
+```
 
 ## Structure du projet
 
