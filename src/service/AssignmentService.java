@@ -25,7 +25,7 @@ public class AssignmentService {
 		}
 
 		List<Integer> availableRooms = new ArrayList<>();
-		for (int room = 1; room <= configuration.getN(); room++) {
+		for (int room = 1; room <= configuration.getNumberStudents(); room++) {
 			availableRooms.add(room);
 		}
 
