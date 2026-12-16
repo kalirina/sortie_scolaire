@@ -15,7 +15,7 @@ public class RoomAssignment {
 
     public RoomAssignment(Configuration configuration) {
         validStudentIds = Set.copyOf(configuration.getStudentIds());
-        roomCount = configuration.getN();
+        roomCount = configuration.getNumberStudents();
     }
 
     /**

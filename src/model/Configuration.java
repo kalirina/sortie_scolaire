@@ -15,7 +15,7 @@ public class Configuration {
 	private Map<Character, Student> students = new LinkedHashMap<>();
 	private Set<Relation> relations = new LinkedHashSet<>();
 
-	public int getN() {
+	public int getNumberStudents() {
 		return students.size();
 	}
 
@@ -48,17 +48,17 @@ public class Configuration {
 	/**
 	 * Initialise les étudiants à partir du nombre demandé.
 	 *
-	 * @param n le nombre d'étudiants
+	 * @param studentCount le nombre d'étudiants
 	 * @return {@code true} si la configuration est valide
 	 */
-	public boolean demarrer(int n) {
-		if (n <= 0 || n >= 27)
+	public boolean demarrer(int studentCount) {
+		if (studentCount <= 0 || studentCount >= 27)
 			return false;
 
 		students = new LinkedHashMap<>();
 		relations = new LinkedHashSet<>();
 
-		for (char id = 'A'; id < 'A' + n; id++) {
+		for (char id = 'A'; id < 'A' + studentCount; id++) {
 			students.put(id, new Student(id, List.of()));
 		}
 		return true;
@@ -67,47 +67,50 @@ public class Configuration {
 	/**
 	 * Vérifie que la relation existe entre deux étudiants différents.
 	 *
-	 * @param p1 l'identifiant du premier étudiant
-	 * @param p2 l'identifiant du deuxième étudiant
+	 * @param firstStudentId l'identifiant du premier étudiant
+	 * @param secondStudentId l'identifiant du deuxième étudiant
 	 * @return {@code true} si la relation existe
 	 */
-	public boolean containsRelation(char p1, char p2) {
-		p1 = normalizeId(p1);
-		p2 = normalizeId(p2);
-		return p1 != p2 && containsStudent(p1) && containsStudent(p2)
-				&& relations.contains(new Relation(p1, p2));
+	public boolean containsRelation(char firstStudentId, char secondStudentId) {
+		firstStudentId = normalizeId(firstStudentId);
+		secondStudentId = normalizeId(secondStudentId);
+		return firstStudentId != secondStudentId
+				&& containsStudent(firstStudentId) && containsStudent(secondStudentId)
+				&& relations.contains(new Relation(firstStudentId, secondStudentId));
 	}
 
 	/**
 	 * Ajoute une nouvelle relation entre deux étudiants.
 	 *
-	 * @param p1 l'identifiant du premier étudiant
-	 * @param p2 l'identifiant du deuxième étudiant
+	 * @param firstStudentId l'identifiant du premier étudiant
+	 * @param secondStudentId l'identifiant du deuxième étudiant
 	 * @return {@code true} si la relation est ajoutée
 	 */
-	public boolean newRelation(char p1, char p2) {
-		p1 = normalizeId(p1);
-		p2 = normalizeId(p2);
-		if (p1 == p2 || !containsStudent(p1) || !containsStudent(p2)) {
+	public boolean newRelation(char firstStudentId, char secondStudentId) {
+		firstStudentId = normalizeId(firstStudentId);
+		secondStudentId = normalizeId(secondStudentId);
+		if (firstStudentId == secondStudentId
+				|| !containsStudent(firstStudentId) || !containsStudent(secondStudentId)) {
 			return false;
 		}
-		return relations.add(new Relation(p1, p2));
+		return relations.add(new Relation(firstStudentId, secondStudentId));
 	}
 
 	/**
 	 * Supprime une relation entre deux étudiants.
 	 *
-	 * @param p1 l'identifiant du premier étudiant
-	 * @param p2 l'identifiant du deuxième étudiant
+	 * @param firstStudentId l'identifiant du premier étudiant
+	 * @param secondStudentId l'identifiant du deuxième étudiant
 	 * @return {@code true} si la relation est supprimée
 	 */
-	public boolean removeRelation(char p1, char p2) {
-		p1 = normalizeId(p1);
-		p2 = normalizeId(p2);
-		if (p1 == p2 || !containsStudent(p1) || !containsStudent(p2)) {
+	public boolean removeRelation(char firstStudentId, char secondStudentId) {
+		firstStudentId = normalizeId(firstStudentId);
+		secondStudentId = normalizeId(secondStudentId);
+		if (firstStudentId == secondStudentId
+				|| !containsStudent(firstStudentId) || !containsStudent(secondStudentId)) {
 			return false;
 		}
-		return relations.remove(new Relation(p1, p2));
+		return relations.remove(new Relation(firstStudentId, secondStudentId));
 	}
 
 	/**
@@ -119,13 +122,13 @@ public class Configuration {
 	 */
 	public boolean setPreferences(char id, List<Integer> preferences) {
 		char studentId = normalizeId(id);
-		if (!containsStudent(studentId) || preferences == null || preferences.size() != getN()) {
+		if (!containsStudent(studentId) || preferences == null || preferences.size() != getNumberStudents()) {
 			return false;
 		}
 
 		Set<Integer> rooms = new HashSet<>();
 		for (Integer room : preferences) {
-			if (room == null || room < 1 || room > getN() || !rooms.add(room)) {
+			if (room == null || room < 1 || room > getNumberStudents() || !rooms.add(room)) {
 				return false;
 			}
 		}
@@ -141,7 +144,8 @@ public class Configuration {
 	 */
 	public boolean readyToConstruction() {
 		return !students.isEmpty()
-				&& students.values().stream().allMatch(student -> student.getPreferences().size() == getN());
+				&& students.values().stream().allMatch(
+						student -> student.getPreferences().size() == getNumberStudents());
 	}
 
 	/**

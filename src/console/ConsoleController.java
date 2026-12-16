@@ -23,7 +23,7 @@ public class ConsoleController {
 	 * @param args les arguments de lancement du programme
 	 */
 	public void run(String[] args) {
-		Scanner sc = new Scanner(System.in);
+		Scanner scanner = new Scanner(System.in);
 		Configuration configuration = new Configuration();
 		ConfigurationParser parser = new ConfigurationParser();
 
@@ -31,7 +31,7 @@ public class ConsoleController {
 
 		if (args.length > 1) {
 			System.err.println("Veuillez indiquer au maximum un chemin de fichier.");
-			sc.close();
+			scanner.close();
 			return;
 		}
 
@@ -41,7 +41,7 @@ public class ConsoleController {
 				configuration = new ConfigurationInput().read(Path.of(args[0]));
 			} catch (IOException | IllegalArgumentException exception) {
 				System.err.println(exception.getMessage());
-				sc.close();
+				scanner.close();
 				return;
 			}
 			System.out.println("Configuration chargée depuis le fichier " + args[0]);
@@ -50,7 +50,7 @@ public class ConsoleController {
 			// Initialise le programme avec le nombre total d'étudiants.
 			while (true) {
 				System.out.println("Veuillez saisir le nombre total d'étudiants:");
-				var groupSize = parser.parseGroupSize(sc.nextLine());
+				var groupSize = parser.parseGroupSize(scanner.nextLine());
 				if (groupSize.isPresent() && configuration.demarrer(groupSize.get())) {
 					break;
 				}
@@ -67,12 +67,12 @@ public class ConsoleController {
 				System.out.println("2 - Ajouter les préférences d’une personne");
 				System.out.println("3 - Fin de configuration de groupe\n");
 
-				switch (sc.nextLine().trim()) {
+				switch (scanner.nextLine().trim()) {
 					case "1" -> {
 						while (true) {
 							System.out.println("\nListe de relations : " + configuration.getRelations());
 							System.out.println("Entrez une relation de deux personnes (ex: A B) ou 0 pour finir:");
-							String line = sc.nextLine();
+							String line = scanner.nextLine();
 							if (line.trim().equals("0")) {
 								break;
 							}
@@ -91,7 +91,7 @@ public class ConsoleController {
 							System.out.println("\nListe de préférences : " + configuration.getStudents().stream()
 									.map(student -> student.getId() + " " + student.getPreferences()).toList());
 							System.out.println("Entrez les preference d'une personne (ex: A 1 2 3) ou 0 pour finir:");
-							String line = sc.nextLine();
+							String line = scanner.nextLine();
 							if (line.trim().equals("0")) {
 								break;
 							}
@@ -129,13 +129,13 @@ public class ConsoleController {
 			System.out.println("1 - Echanger les chambres de deux personnes");
 			System.out.println("2 - Afficher le nombre de personnes jalouses");
 			System.out.println("3 - Fin\n");
-			switch (sc.nextLine().trim()) {
+			switch (scanner.nextLine().trim()) {
 				case "1" -> {
 					while (true) {
 						printAssignments(configuration, assignment);
 					printScore(scoreCalculator, configuration, assignment);
 					System.out.println("Entrez deux personnes pour echanger les chambres (ex: A B) ou 0 pour finir:");
-					String line = sc.nextLine();
+					String line = scanner.nextLine();
 					if (line.trim().equals("0")) {
 						break;
 					}
@@ -152,7 +152,7 @@ public class ConsoleController {
 				case "2" -> printScore(scoreCalculator, configuration, assignment);
 				case "3" -> {
 					System.out.println("Configuration terminée");
-					sc.close();
+					scanner.close();
 					return;
 				}
 				default -> System.out.println("Réponse invalide");
