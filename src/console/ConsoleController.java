@@ -1,9 +1,13 @@
 package console;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.Scanner;
 
+import io.AssignmentOutput;
 import io.ConfigurationInput;
 import io.ConfigurationParser;
 import model.Configuration;
@@ -35,10 +39,12 @@ public class ConsoleController {
 			return;
 		}
 
+		Path configurationPath = null;
 		// Si un fichier est fourni, on lit la configuration depuis ce fichier. Sinon, on la construit manuellement à l'aide du menu.
 		if (args.length == 1) {
 			try {
-				configuration = new ConfigurationInput().read(Path.of(args[0]));
+				configurationPath = Path.of(args[0]);
+				configuration = new ConfigurationInput().read(configurationPath);
 			} catch (IOException | IllegalArgumentException exception) {
 				System.err.println(exception.getMessage());
 				scanner.close();
@@ -51,7 +57,8 @@ public class ConsoleController {
 
 		RoomAssignment assignment = new AssignmentService().solveNaive(configuration);
 		ScoreCalculator scoreCalculator = new ScoreCalculator();
-		assignmentMenu(scanner, configuration, assignment, scoreCalculator, parser);
+		assignmentMenu(scanner, configuration, assignment, scoreCalculator, parser, configurationPath);
+		scanner.close();
 	}
 
 	/**
@@ -123,75 +130,157 @@ public class ConsoleController {
 	}
 
 	/**
-	 * Affiche et permet de modifier l'affectation des chambres.
+	 * Propose les actions disponibles sur la solution courante.
 	 *
 	 * @param scanner lecteur des saisies de l'utilisateur
 	 * @param configuration configuration du groupe
-	 * @param assignment affectation à afficher et à modifier
-	 * @param scoreCalculator calculateur du nombre d'étudiants jaloux
-	 * @param parser analyseur des identifiants saisis pour les échanges
+	 * @param assignment affectation courante
+	 * @param scoreCalculator calculateur du coût
+	 * @param parser analyseur des nombres saisis
+	 * @param configurationPath chemin du fichier de configuration, s'il a été fourni
 	 */
 	private void assignmentMenu(Scanner scanner, Configuration configuration, RoomAssignment assignment,
-			ScoreCalculator scoreCalculator, ConfigurationParser parser) {
-		printAssignments(configuration, assignment);
-		printScore(scoreCalculator, configuration, assignment);
-
-		// Permet de modifier l'affectation initiale.
-		while (true) {
+			ScoreCalculator scoreCalculator, ConfigurationParser parser, Path configurationPath) {
+		while (scanner.hasNextLine()) {
 			System.out.println("\nVeuillez choisir une action :");
-			System.out.println("1 - Échanger les chambres de deux étudiants");
-			System.out.println("2 - Afficher le nombre d’étudiants jaloux");
-			System.out.println("3 - Terminer\n");
+			System.out.println("1 - Afficher l’affectation actuelle");
+			System.out.println("2 - Résolution automatique");
+			System.out.println("3 - Sauvegarder la solution actuelle");
+			System.out.println("4 - Fin\n");
+
 			switch (scanner.nextLine().trim()) {
 				case "1" -> {
-					while (true) {
-						printAssignments(configuration, assignment);
+					printAssignments(configuration, assignment);
+					printScore(scoreCalculator, configuration, assignment);
+				}
+				case "2" -> {
+					Optional<RoomAssignment> result = resolveAutomatically(
+							scanner, configuration, parser);
+					if (result.isPresent()) {
+						assignment = result.get();
 						printScore(scoreCalculator, configuration, assignment);
-						System.out.println("Veuillez saisir les identifiants de deux étudiants pour échanger leurs chambres "
-								+ "(ex. : A B), ou 0 pour revenir au menu :");
-						String line = scanner.nextLine();
-						if (line.trim().equals("0")) {
-							break;
-						}
-						boolean changed = false;
-						var pair = parser.parseStudentPair(line);
-						if (pair.isPresent()) {
-							var studentPair = pair.get();
-							changed = swapIfValid(configuration, assignment,
-									studentPair.firstStudentId(), studentPair.secondStudentId());
-						}
-						System.out.println(changed ? "Échange effectué." : "Échange impossible. Veuillez vérifier les identifiants saisis.");
 					}
 				}
-				case "2" -> printScore(scoreCalculator, configuration, assignment);
-				case "3" -> {
-					System.out.println("Fin de la configuration.");
-					scanner.close();
+				case "3" -> saveAssignment(scanner, configuration, assignment,
+						scoreCalculator, configurationPath);
+				case "4" -> {
+					System.out.println("Fin du programme.");
 					return;
 				}
-				default -> System.out.println("Votre choix n’est pas valide. Veuillez réessayer.");
+				default -> System.out.println("Votre réponse est incorrecte. Veuillez choisir une option de 1 à 4.");
 			}
 		}
 	}
 
 	/**
-	 * Vérifie les deux étudiants, puis échange leurs chambres.
+	 * Demande quel algorithme utiliser pour calculer une nouvelle affectation.
 	 *
-	 * @param configuration la configuration du groupe
-	 * @param assignment l'affectation courante
-	 * @param firstId l'identifiant du premier étudiant
-	 * @param secondId l'identifiant du deuxième étudiant
-	 * @return {@code true} si l'échange est effectué
+	 * @param scanner lecteur des saisies de l'utilisateur
+	 * @param configuration configuration du groupe
+	 * @param parser analyseur des nombres saisis
+	 * @return la nouvelle affectation, ou une valeur vide si la saisie est interrompue
 	 */
-	private boolean swapIfValid(Configuration configuration, RoomAssignment assignment,
-			char firstId, char secondId) {
-		if (firstId == secondId || !configuration.containsStudent(firstId)
-				|| !configuration.containsStudent(secondId)) {
+	private Optional<RoomAssignment> resolveAutomatically(
+			Scanner scanner, Configuration configuration, ConfigurationParser parser) {
+		AssignmentService assignmentService = new AssignmentService();
+		while (scanner.hasNextLine()) {
+			System.out.println("Choisissez l’algorithme : 1 - approximatif, 2 - optimisé");
+			switch (scanner.nextLine().trim()) {
+				case "1" -> {
+					Optional<Integer> k = readPositiveInteger(
+							scanner, parser, "Nombre d’essais (k) :");
+					return k.map(value -> assignmentService.solveApproximated(configuration, value));
+				}
+				case "2" -> {
+					return Optional.of(assignmentService.solveOptimized(configuration));
+				}
+				default -> System.out.println("Choix invalide. Saisissez 1 ou 2.");
+			}
+		}
+		return Optional.empty();
+	}
+
+	/**
+	 * Lit un entier strictement positif, en redemandant la saisie si nécessaire.
+	 *
+	 * @param scanner lecteur des saisies de l'utilisateur
+	 * @param parser analyseur des nombres saisis
+	 * @param prompt texte affiché avant la saisie
+	 * @return l'entier saisi, ou une valeur vide si la saisie est interrompue
+	 */
+	private Optional<Integer> readPositiveInteger(
+			Scanner scanner, ConfigurationParser parser, String prompt) {
+		while (scanner.hasNextLine()) {
+			System.out.println(prompt);
+			Optional<Integer> value = parser.parseGroupSize(scanner.nextLine());
+			if (value.isPresent() && value.get() > 0) {
+				return value;
+			}
+			System.out.println("Saisie invalide. Veuillez entrer un entier strictement positif.");
+		}
+		return Optional.empty();
+	}
+
+	/**
+	 * Enregistre l'affectation courante dans le fichier choisi par l'utilisateur.
+	 *
+	 * @param scanner lecteur des saisies de l'utilisateur
+	 * @param configuration configuration du groupe
+	 * @param assignment affectation à enregistrer
+	 * @param scoreCalculator calculateur du coût
+	 * @param configurationPath chemin du fichier de configuration, s'il a été fourni
+	 */
+	private void saveAssignment(Scanner scanner, Configuration configuration, RoomAssignment assignment,
+			ScoreCalculator scoreCalculator, Path configurationPath) {
+		System.out.println("Nom du fichier de sortie :");
+		if (!scanner.hasNextLine()) {
+			return;
+		}
+
+		Path outputPath;
+		try {
+			String fileName = scanner.nextLine().trim();
+			if (fileName.isEmpty()) {
+				System.out.println("Le nom du fichier ne peut pas être vide.");
+				return;
+			}
+			outputPath = Path.of(fileName);
+		} catch (InvalidPathException exception) {
+			System.out.println("Chemin de fichier invalide : " + exception.getMessage());
+			return;
+		}
+
+		try {
+			if (isConfigurationFile(outputPath, configurationPath)) {
+				System.out.println("Le fichier de sortie doit être différent du fichier de configuration.");
+				return;
+			}
+
+			int score = scoreCalculator.calculateScore(configuration, assignment);
+			new AssignmentOutput().write(outputPath, assignment, score);
+			System.out.println("Solution enregistrée dans " + outputPath + ".");
+		} catch (IOException exception) {
+			System.out.println("Impossible d’enregistrer la solution : " + exception.getMessage());
+		}
+	}
+
+	/**
+	 * Vérifie que le fichier de sortie n'est pas le fichier de configuration.
+	 *
+	 * @param outputPath chemin du fichier de sortie
+	 * @param configurationPath chemin du fichier de configuration
+	 * @return {@code true} si les deux chemins désignent le même fichier
+	 * @throws IOException si les chemins ne peuvent pas être comparés
+	 */
+	private boolean isConfigurationFile(Path outputPath, Path configurationPath) throws IOException {
+		if (configurationPath == null) {
 			return false;
 		}
 
-		assignment.swap(firstId, secondId);
-		return true;
+		Path absoluteOutput = outputPath.toAbsolutePath().normalize();
+		Path absoluteConfiguration = configurationPath.toAbsolutePath().normalize();
+		return absoluteOutput.equals(absoluteConfiguration)
+				|| (Files.exists(absoluteOutput) && Files.isSameFile(absoluteOutput, absoluteConfiguration));
 	}
 
 	/**

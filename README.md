@@ -136,7 +136,7 @@ Principaux packages et classes :
 
 1. `model` : représentation des entités du domaine (`Student`, `Configuration`, `Relation`, `RoomAssignment`) ;
 2. `service` : logique métier pour la répartition des chambres et le calcul de jalousie (`AssignmentService`, `ScoreCalculator`) ;
-3. `io` : analyse des saisies et lecture des fichiers de configuration (`ConfigurationInput`, `ConfigurationParser`) ;
+3. `io` : analyse des saisies, lecture des fichiers de configuration et écriture des solutions (`ConfigurationInput`, `ConfigurationParser`, `AssignmentOutput`) ;
 4. `console` : déroulement de l'application en ligne de commande et interactions avec l'utilisateur (`ConsoleController`, `Main`).
 
 #### package model
@@ -184,9 +184,7 @@ retourner S
 
 La gestion du programme en mode console n'est plus placée directement dans `Main`, mais dans la classe `ConsoleController`, afin de séparer le point d'entrée de la logique interactive. `Main` contient uniquement la méthode `main`, qui lance le programme, tandis que `ConsoleController` orchestre les interactions avec l'utilisateur et la gestion de la configuration.
 
-La méthode `run` est divisée en deux phases. La première permet de configurer le groupe manuellement ou de charger une configuration depuis un fichier. La seconde lance l'affectation initiale selon la solution naïve, affiche les chambres attribuées et le nombre d'étudiants jaloux, puis permet d'effectuer des échanges de chambres.
-
-A COMPLETER POUR LA POSSIBILITE D'EXPORT EN FICHIER
+La méthode `run` est divisée en deux phases. La première permet de configurer le groupe manuellement ou de charger une configuration depuis un fichier. La seconde construit une affectation initiale naïve et propose un menu de quatre actions : afficher l'affectation et son coût, lancer une résolution automatique, sauvegarder la solution courante ou terminer. La résolution automatique permet de choisir l'algorithme approximatif ou optimisé ; l'algorithme approximatif demande également le nombre d'essais `k`.
 
 #### package io
 
@@ -196,9 +194,9 @@ Dans ce package, nous avons regroupé les classes responsables de la lecture des
 
 `ConfigurationInput` lit un fichier texte, vérifie sa syntaxe et construit l'objet `Configuration`. Cette construction s'effectue en trois étapes : analyse des lignes, vérification de leur validité, puis création de la configuration du groupe. Nous avons utilisé les classes `Pattern` et `Matcher` pour vérifier la syntaxe des lignes du fichier et détecter les correspondances avec les expressions régulières.
 
-Nous avons également appris à utiliser des records pour représenter simplement des données associées à une saisie, comme une relation entre deux étudiants ou les préférences d'un étudiant.
+`AssignmentOutput` écrit la solution courante et son coût dans le fichier choisi par l'utilisateur, au format `affectation(étudiant,chambre).` suivi de `cout(coût).`. Le programme refuse d'utiliser le même fichier que celui de la configuration.
 
-A COMPLETER POUR EXPORT EN FICHIER
+Nous avons également appris à utiliser des records pour représenter simplement des données associées à une saisie, comme une relation entre deux étudiants ou les préférences d'un étudiant.
 
 ### Frontend JavaFX
 
