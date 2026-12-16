@@ -1,0 +1,56 @@
+hillClimb(configuration):
+
+    assignment = greedyAssignment(configuration)
+    rank = precomputeRoomRanks(configuration)
+    currentScore = calculateScore(configuration, assignment, rank)
+
+    if currentScore == 0:
+        return assignment
+
+    repeat:
+        bestDelta = 0 // negative; change to original/naive j score 
+        bestPair = NONE
+
+        for each pair of students (first, second): // not only jealous, but all
+            affected = {first, second} // set of all the concerned people 
+            add all students related to first to affected // first is jealous to all these people 
+            add all students related to second to affected
+
+            oldAffectedScore = 0 // before impoving; how many of affected people are jealous
+            for each student in affected:
+                if isJealous(student, assignment, rank):
+                    oldAffectedScore += 1
+
+            temporarily swap the rooms of first and second in assignment
+
+            newAffectedScore = 0
+            for each student in affected:
+                if isJealous(student, assignment, rank):
+                    newAffectedScore += 1
+
+            swap their rooms back
+
+            delta = newAffectedScore - oldAffectedScore
+            if delta < bestDelta:
+                bestDelta = delta
+                bestPair = (first, second)
+
+        if bestPair is NONE:
+            return assignment
+
+        swap the rooms of bestPair in assignment
+        currentScore += bestDelta
+
+        if currentScore == 0:
+            return assignment
+
+isJealous(student, assignment, rank):
+    ownRoom = assignment.roomOf(student)
+
+    for each relatedStudent of student:
+        relatedRoom = assignment.roomOf(relatedStudent)
+
+        if rank[student][relatedRoom] < rank[student][ownRoom]:
+            return true
+
+    return false

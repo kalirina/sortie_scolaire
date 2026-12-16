@@ -65,7 +65,7 @@ clean:
 # Vérifier avant le dépôt que toutes les sources Java sont présentes et qu'il ne
 # reste ni .git, ni bin/, ni docs/ ou autre documentation générée.
 clean-submission: clean
-	rm -rf .metadata .github groupe.txt .gitignore
+	rm -rf .metadata .github groupe.txt .gitignore algo.txt
 # 6. Dans le dossier parent du projet, créer l'archive en excluant les fichiers
 #    qui ne doivent pas être rendus (adapter « paa_projet » si le dossier porte
 #    un autre nom) :
