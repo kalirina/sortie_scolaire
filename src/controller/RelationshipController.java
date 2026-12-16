@@ -13,6 +13,9 @@ import model.Relation;
 import view.StudentNode;
 import view.RelationEdge;
 
+/**
+ * Contrôleur de la configuration graphique des relations entre les étudiants.
+ */
 public class RelationshipController {
     @FXML
     private Pane graphPane;
@@ -20,29 +23,46 @@ public class RelationshipController {
     private List<Student> students;
     private static final double PI = Math.PI;
     private Student selectedStudent = null;
-    private final Map<Character, StudentNode> studentNodes = new HashMap<>();
+    private final Map<Integer, StudentNode> studentNodes = new HashMap<>();
 
+    /**
+     * Initialise le contrôleur et configure le redimensionnement du graphe.
+     */
     @FXML
     private void initialize(){
         students = MainApp.config.getStudents();
         graphPane.widthProperty().addListener((observable, oldValue, newValue) -> generateGraph());
-
-
         graphPane.heightProperty().addListener((observable, oldValue, newValue) -> generateGraph());
 
         System.out.println("RelationshipController initialized");
     }
 
+    /**
+     * Retourne à la configuration du groupe.
+     *
+     * @throws IOException si la vue ne peut pas être chargée
+     */
     @FXML
     private void handleBack() throws IOException {
         MainApp.switchScene("/ressources/fxml/home.fxml");
     }
 
+    /**
+     * Valide les relations et ouvre la configuration des préférences.
+     *
+     * @throws IOException si la vue ne peut pas être chargée
+     */
     @FXML
     private void handleConfirm() throws IOException{
         MainApp.switchScene("/ressources/fxml/preferences.fxml");
     }
 
+    /**
+     * Crée un nœud graphique et configure son interaction avec l'utilisateur.
+     *
+     * @param student étudiant à représenter
+     * @return nœud graphique de l'étudiant
+     */
     private StudentNode createStudentNode(Student student){
         StudentNode node = new StudentNode(student, getStudentRadius());
         node.setOnMouseClicked(event->handleStudentClick(student));
@@ -50,6 +70,11 @@ public class RelationshipController {
         return node;
     }
 
+    /**
+     * Dessine une relation entre deux étudiants et permet sa suppression par un clic.
+     *
+     * @param relation relation à représenter
+     */
     private void drawRelation(Relation relation){
         StudentNode first = studentNodes.get(relation.getFirstStudentId());
         StudentNode second = studentNodes.get(relation.getSecondStudentId());
@@ -66,6 +91,9 @@ public class RelationshipController {
         graphPane.getChildren().add(0, edge);
     }
 
+    /**
+     * Génère le graphe en répartissant les étudiants sur un cercle ou une ellipse selon la taille du groupe.
+     */
     private void generateGraph() {
         graphPane.getChildren().clear();
         studentNodes.clear();
@@ -118,6 +146,12 @@ public class RelationshipController {
             drawRelation(relation);
         }
     }
+
+    /**
+     * Détermine le rayon des nœuds en fonction du nombre d'étudiants.
+     *
+     * @return rayon d'un nœud en pixels
+     */
     private double getStudentRadius() {
         int n = students.size();
         if (n >= 20) { return 15; }
@@ -125,7 +159,15 @@ public class RelationshipController {
         return 20;
     }
 
-    private double[] calculerAngles(double radiusX, double radiusY, int n) { // возврат массива из n углов
+    /**
+     * Calcule les angles permettant une répartition approximativement uniforme des étudiants le long de l'ellipse.
+     *
+     * @param radiusX rayon horizontal de l'ellipse
+     * @param radiusY rayon vertical de l'ellipse
+     * @param n nombre d'étudiants à répartir
+     * @return tableau des n angles en radians
+     */
+    private double[] calculerAngles(double radiusX, double radiusY, int n) {
         int segments = 1000;
         double[] distances = new double[segments+1];
         double[] angles = new double[n];
@@ -167,14 +209,19 @@ public class RelationshipController {
         return angles;
     }
 
+    /**
+     * Gère la sélection, la désélection et la création d'une relation entre deux étudiants.
+     *
+     * @param student étudiant sur lequel l'utilisateur a cliqué
+     */
     private void handleStudentClick(Student student) {
         if (selectedStudent == null) {
             selectStudent(student);
         } else if (selectedStudent == student) {
             deselectStudent();
         } else {
-            char p1 = selectedStudent.getId();
-            char p2 = student.getId();
+            int p1 = selectedStudent.getId();
+            int p2 = student.getId();
             if (MainApp.config.newRelation(p1, p2)) {
                 drawRelation(new Relation(p1, p2));
                 System.out.println("Relation ajoutée : " + p1 + " - " + p2);
@@ -186,11 +233,19 @@ public class RelationshipController {
         }
     }
 
+    /**
+     * Sélectionne un étudiant et met à jour son état visuel.
+     *
+     * @param student étudiant à sélectionner
+     */
     private void selectStudent(Student student){
         selectedStudent = student;
         studentNodes.get(student.getId()).setSelected(true);
     }
 
+    /**
+     * Désélectionne l'étudiant actuellement sélectionné et réinitialise son état visuel.
+     */
     private void deselectStudent(){
         if (selectedStudent == null){
             return;
@@ -199,11 +254,16 @@ public class RelationshipController {
         selectedStudent = null;
     }
 
+    /**
+     * Supprime une relation de la configuration et du graphe.
+     *
+     * @param edge représentation graphique de la relation à supprimer
+     */
     private void removeRelation(RelationEdge edge){
         Relation relation = edge.getRelation();
 
-        char p1 = relation.getFirstStudentId();
-        char p2 = relation.getSecondStudentId();
+        int p1 = relation.getFirstStudentId();
+        int p2 = relation.getSecondStudentId();
 
         if (MainApp.config.removeRelation(p1, p2)){
             graphPane.getChildren().remove(edge);
@@ -214,6 +274,9 @@ public class RelationshipController {
         printRelations();
     }
 
+    /**
+     * Affiche les relations actuelles et leur nombre dans la console à des fins de débogage.
+     */
     private void printRelations() {
         System.out.println("Relations actuelles :");
 

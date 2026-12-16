@@ -14,6 +14,7 @@ import javafx.util.Duration;
 import javafx.scene.Node;
 
 import model.Student;
+import model.Configuration;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,6 +28,7 @@ import java.util.function.IntConsumer;
 public class PreferenceRow extends HBox{
 
     private final Student student;
+    private final Configuration configuration;
     private final List<Integer> preferences;
     private final HBox roomsContainer;
     private final StackPane studentCell;
@@ -48,24 +50,27 @@ public class PreferenceRow extends HBox{
      * Crée une ligne de préférences modifiable pour un étudiant.
      *
      * @param student étudiant concerné
-     * @param n nombre de chambres
+     * @param configuration configuration du groupe
      */
-    public PreferenceRow(Student student, int n) {
-        this(student, n, true);
+    public PreferenceRow(Student student, Configuration configuration) {
+        this(student, configuration, true);
     }
 
     /**
      * Crée une ligne de préférences pour un étudiant.
      *
      * @param student étudiant concerné
-     * @param n nombre de chambres
+     * @param configuration configuration du groupe
      * @param editable true si les préférences sont modifiables
      */
-    public PreferenceRow(Student student, int n, boolean editable) {
+    public PreferenceRow(Student student, Configuration configuration, boolean editable) {
         this.student = student;
+        this.configuration = configuration;
         this.editable = editable;
         this.preferences = new ArrayList<>();
         this.roomsContainer = new HBox(10);
+
+        int n = configuration.getNumberStudents();
 
         getStyleClass().add("preference-row");
         setAlignment(Pos.CENTER_LEFT);
@@ -115,7 +120,8 @@ public class PreferenceRow extends HBox{
 
         for (int i = 0; i < preferences.size(); i++) {
 
-            RoomNode room = new RoomNode(preferences.get(i), ROOM_SIZE);
+            int roomId = preferences.get(i);
+            RoomNode room = new RoomNode(roomId, configuration.getRoomName(roomId), ROOM_SIZE);
 
             if (editable) {
                 configureDragAndDrop(room);

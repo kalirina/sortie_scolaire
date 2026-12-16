@@ -6,13 +6,21 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 
+/**
+ * Contrôleur de la configuration manuelle du groupe.
+ */
 public class HomeController {
-	@FXML
+    @FXML
     private TextField fieldN;
 
     @FXML
     private Label lblError;
 
+    /**
+     * Vérifie le nombre d'étudiants, initialise la configuration et ouvre la vue des relations.
+     *
+     * @throws IOException si le chargement de la vue échoue
+     */
     @FXML
     private void handleConfirm() throws IOException {
         int n;
@@ -31,9 +39,12 @@ public class HomeController {
 
         MainApp.switchScene("/ressources/fxml/relationship.fxml");
     }
-    
+
+    /**
+     * Ferme l'application.
+     */
     @FXML
     private void handleExit() {
-    	Platform.exit();
+        Platform.exit();
     }
 }

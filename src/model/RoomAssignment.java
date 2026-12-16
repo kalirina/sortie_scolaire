@@ -9,8 +9,8 @@ import java.util.Set;
  * Stocke l'affectation des étudiants aux chambres et permet notamment d'échanger leurs chambres.
  */
 public class RoomAssignment {
-	private final Map<Character, Integer> assignments = new LinkedHashMap<>();
-	private final Set<Character> validStudentIds;
+	private final Map<Integer, Integer> assignments = new LinkedHashMap<>();
+	private final Set<Integer> validStudentIds;
 	private final int roomCount;
 
     /**
@@ -27,17 +27,16 @@ public class RoomAssignment {
      * Assigne une chambre à un étudiant.
      *
      * @param studentId l'identifiant de l'étudiant
-     * @param room le numéro de chambre
+     * @param room l'identifiant de la chambre
      * @throws IllegalArgumentException si l'étudiant ou la chambre est invalide,
      * ou si la chambre est déjà attribuée
      */
-    public void assign(char studentId, int room) {
-        studentId = normalizeStudentId(studentId);
+    public void assign(int studentId, int room) {
         validateStudentId(studentId);
         validateRoom(room);
 
         // La chambre ne doit pas être déjà attribuée à un autre étudiant.
-        for (Map.Entry<Character, Integer> entry : assignments.entrySet()) {
+        for (Map.Entry<Integer, Integer> entry : assignments.entrySet()) {
             if (entry.getKey() != studentId && entry.getValue() == room) {
                 throw new IllegalArgumentException("La chambre est déjà attribuée à un autre étudiant");
             }
@@ -53,9 +52,7 @@ public class RoomAssignment {
      * @throws IllegalArgumentException si l'identifiant d'un étudiant est invalide
      * @throws IllegalStateException si l'un des étudiants n'a pas de chambre
      */
-    public void swap(char firstId, char secondId) {
-        firstId = normalizeStudentId(firstId);
-        secondId = normalizeStudentId(secondId);
+    public void swap(int firstId, int secondId) {
         validateStudentId(firstId);
         validateStudentId(secondId);
 
@@ -71,15 +68,15 @@ public class RoomAssignment {
     }
 
     /**
-     * Retourne le numéro de la chambre attribuée à un étudiant.
+     * Retourne l'identifiant de la chambre attribuée à un étudiant.
      *
      * @param studentId l'identifiant de l'étudiant
-     * @return le numéro de chambre attribué
+     * @return l'identifiant de la chambre attribuée
      * @throws IllegalArgumentException si l'identifiant est invalide
      * @throws IllegalStateException si aucune chambre n'est attribuée
      */
-    public int roomOf(char studentId) {
-        studentId = normalizeStudentId(studentId);
+    public int roomOf(int studentId) {
+
         validateStudentId(studentId);
 
         Integer room = assignments.get(studentId);
@@ -94,7 +91,7 @@ public class RoomAssignment {
      *
      * @return une copie non modifiable des affectations
      */
-    public Map<Character, Integer> getAssignments() {
+    public Map<Integer, Integer> getAssignments() {
         return Collections.unmodifiableMap(new LinkedHashMap<>(assignments));
     }
 
@@ -104,31 +101,21 @@ public class RoomAssignment {
      * @param studentId l'identifiant à vérifier
      * @throws IllegalArgumentException si l'identifiant est inconnu
      */
-    private void validateStudentId(char studentId) {
+    private void validateStudentId(int studentId) {
         if (!validStudentIds.contains(studentId)) {
             throw new IllegalArgumentException("Identifiant d'étudiant inconnu : " + studentId);
         }
     }
 
     /**
-     * Vérifie que le numéro de chambre existe.
+     * Vérifie que l'identifiant de la chambre existe.
      *
-     * @param room le numéro de chambre à vérifier
-     * @throws IllegalArgumentException si le numéro est invalide
+     * @param room l'identifiant de la chambre à vérifier
+     * @throws IllegalArgumentException si l'identifiant est invalide
      */
     private void validateRoom(int room) {
         if (room < 1 || room > roomCount) {
             throw new IllegalArgumentException("Le numéro de chambre doit être compris entre 1 et " + roomCount);
         }
-    }
-
-    /**
-     * Convertit l'identifiant de l'étudiant en majuscule.
-     *
-     * @param studentId l'identifiant à normaliser
-     * @return l'identifiant en majuscule
-     */
-    private char normalizeStudentId(char studentId) {
-        return Character.toUpperCase(studentId);
     }
 }

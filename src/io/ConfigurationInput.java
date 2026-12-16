@@ -102,9 +102,6 @@ public class ConfigurationInput {
 		if (personLines.putIfAbsent(name, lineNumber) != null) {
 			throw error(lineNumber, "la personne « " + name + " » est définie plusieurs fois", line);
 		}
-		if (people.size() == 26) {
-			throw error(lineNumber, "le programme accepte au maximum 26 personnes", line);
-		}
 		people.add(new PersonInput(name, lineNumber, line));
 		return true;
 	}
@@ -347,11 +344,13 @@ public class ConfigurationInput {
 			List<RelationInput> relations, List<PreferenceInput> preferences) {
 		
 		Configuration configuration = new Configuration();
-		configuration.demarrer(people.size());
+		List<String> studentNames = people.stream().map(PersonInput::name).toList();
+		List<String> roomNames = rooms.stream().map(RoomInput::name).toList();
+		configuration.demarrer(studentNames, roomNames);
 
-		Map<String, Character> personIds = new LinkedHashMap<>();
+		Map<String, Integer> personIds = new LinkedHashMap<>();
 		for (int index = 0; index < people.size(); index++) {
-			personIds.put(people.get(index).name(), (char) ('A' + index));
+			personIds.put(people.get(index).name(), index);
 		}
 		Map<String, Integer> roomIds = new LinkedHashMap<>();
 		for (int index = 0; index < rooms.size(); index++) {
@@ -370,7 +369,7 @@ public class ConfigurationInput {
 					.stream()
 					.map(roomIds::get)
 					.toList();
-			char personId = personIds.get(preference.arguments().get(0));
+			int personId = personIds.get(preference.arguments().get(0));
 			if (!configuration.setPreferences(personId, roomPreferences)) {
 				throw error(preference.lineNumber(), "les préférences ne sont pas valides",
 						preference.sourceLine());

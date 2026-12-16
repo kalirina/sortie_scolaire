@@ -7,6 +7,7 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.Scanner;
+import java.util.List;
 
 import io.AssignmentOutput;
 import io.ConfigurationInput;
@@ -84,8 +85,8 @@ public class ConsoleController {
 			}
 		}
 
-		System.out.println("Voici les identifiants de vos étudiants :");
-		System.out.println(configuration.getStudentIds());
+		System.out.println("Voici les noms de vos étudiants :");
+		System.out.println(configuration.getStudents().stream().map(Student::getName).toList());
 
 		// Configure le groupe à l'aide du menu.
 		boolean configuring = true;
@@ -97,29 +98,36 @@ public class ConsoleController {
 
 			switch (scanner.nextLine().trim()) {
 				case "1" -> {
-					System.out.println("\nRelations actuelles : " + configuration.getRelations());
-					System.out.println("Veuillez saisir les identifiants de deux étudiants (ex. : A B) :");
+					System.out.println("\nRelations actuelles : " + configuration.getRelations().stream().map(relation -> "(" + configuration.getStudent(relation.getFirstStudentId()).getName() + ", " + configuration.getStudent(relation.getSecondStudentId()).getName() + ")").toList());
+					System.out.println("Veuillez saisir les noms de deux étudiants (ex. : Alice Bob) :");
 					String line = scanner.nextLine();
 					boolean added = false;
 					var pair = parser.parseStudentPair(line);
 					if (pair.isPresent()) {
 						var studentPair = pair.get();
-						added = configuration.newRelation(
-								studentPair.firstStudentId(), studentPair.secondStudentId());
+						Student firstStudent = configuration.getStudentByName(studentPair.firstStudentName());
+						Student secondStudent = configuration.getStudentByName(studentPair.secondStudentName());
+
+						if (firstStudent != null && secondStudent != null) {
+							added = configuration.newRelation(firstStudent.getId(), secondStudent.getId());
+						}
 					}
 					System.out.println(added ? "Relation ajoutée." : "Impossible d’ajouter cette relation. Veuillez vérifier votre saisie.");
 				}
 				case "2" -> {
-					System.out.println("\nPréférences actuelles : " + configuration.getStudents().stream()
-							.map(student -> student.getId() + " " + student.getPreferences()).toList());
-					System.out.println("Veuillez saisir l’identifiant d’un étudiant, suivi de ses préférences (ex. : A 1 2 3) :");
+					System.out.println("\nPréférences actuelles : " + configuration.getStudents().stream().map(student -> student.getName() + " " + student.getPreferences().stream().map(configuration::getRoomName).toList()).toList());
+					System.out.println("Veuillez saisir le nom d’un étudiant, suivi de ses préférences (ex. : A 1 2 3) :");
 					String line = scanner.nextLine();
 					boolean updated = false;
 					var input = parser.parsePreferences(line);
 					if (input.isPresent()) {
 						var preferenceInput = input.get();
-						updated = configuration.setPreferences(
-								preferenceInput.studentId(), preferenceInput.preferences());
+						Student student = configuration.getStudentByName(preferenceInput.studentName());
+
+						if (student != null) {
+							List<Integer> roomIds = preferenceInput.preferences().stream().map(configuration::getRoomId).toList();
+							updated = configuration.setPreferences(student.getId(), roomIds);
+						}
 					}
 					System.out.println(updated ? "Préférences enregistrées." : "Préférences invalides. Veuillez vérifier votre saisie.");
 				}
@@ -263,7 +271,7 @@ public class ConsoleController {
 			}
 
 			int score = scoreCalculator.calculateScore(configuration, assignment);
-			new AssignmentOutput().write(outputPath, assignment, score);
+			new AssignmentOutput().write(outputPath, configuration, assignment, score);
 			System.out.println("Solution enregistrée dans " + outputPath + ".");
 		} catch (IOException exception) {
 			System.out.println("Impossible d’enregistrer la solution : " + exception.getMessage());
@@ -298,7 +306,7 @@ public class ConsoleController {
 	private void printAssignments(Configuration configuration, RoomAssignment assignment) {
 		System.out.println("\nAffectations actuelles :");
 		for (Student student : configuration.getStudents()) {
-			System.out.println(student.getId() + " : " + assignment.roomOf(student.getId()));
+			System.out.println(student.getName() + " : " + configuration.getRoomName(assignment.roomOf(student.getId())));
 		}
 	}
 

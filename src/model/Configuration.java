@@ -5,14 +5,16 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.Set;
 
 /**
- * Stocke les étudiants et leurs relations, et permet de valider la configuration du groupe.
+ * Stocke les étudiants, les chambres et leurs relations, et permet de valider la configuration du groupe.
  */
 public class Configuration {
-	private Map<Character, Student> students = new LinkedHashMap<>();
+	private Map<Integer, Student> students = new LinkedHashMap<>();
+	private Map<Integer, String> rooms = new LinkedHashMap<>();
 	private Set<Relation> relations = new LinkedHashSet<>();
 
 	/**
@@ -29,7 +31,7 @@ public class Configuration {
 	 *
 	 * @return la liste des identifiants
 	 */
-	public List<Character> getStudentIds() {
+	public List<Integer> getStudentIds() {
 		return List.copyOf(students.keySet());
 	}
 
@@ -48,8 +50,44 @@ public class Configuration {
 	 * @param id identifiant de l'étudiant
 	 * @return l'étudiant correspondant, ou {@code null} s'il n'existe pas
 	 */
-	public Student getStudent(char id) {
-		return students.get(normalizeId(id));
+	public Student getStudent(int id) { return students.get(id);}
+
+	/**
+	 * Recherche un étudiant par son nom.
+	 *
+	 * @param name nom de l'étudiant
+	 * @return l'étudiant correspondant, ou {@code null} s'il n'existe pas
+	 */
+	public Student getStudentByName(String name) {
+		for (Student student : students.values()) {
+			if (student.getName().equals(name)) {
+				return student;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Retourne le nom d'une chambre.
+	 *
+	 * @param id identifiant de la chambre
+	 * @return le nom de la chambre, ou {@code null} si elle n'existe pas
+	 */
+	public String getRoomName(int id) { return rooms.get(id); }
+
+	/**
+	 * Recherche l'identifiant d'une chambre par son nom.
+	 *
+	 * @param name nom de la chambre
+	 * @return l'identifiant de la chambre, ou -1 si elle n'existe pas
+	 */
+	public int getRoomId(String name) {
+		for (Map.Entry<Integer, String> entry : rooms.entrySet()) {
+			if (entry.getValue().equals(name)) {
+				return entry.getKey();
+			}
+		}
+		return -1;
 	}
 
 	/**
@@ -67,26 +105,50 @@ public class Configuration {
 	 * @param id l'identifiant à vérifier
 	 * @return {@code true} si l'étudiant existe
 	 */
-	public boolean containsStudent(char id) {
-		return students.containsKey(normalizeId(id));
+	public boolean containsStudent(int id) {
+		return students.containsKey(id);
 	}
 
 	/**
-	 * Initialise les étudiants à partir du nombre demandé.
+	 * Initialise les étudiants et les chambres avec des noms par défaut.
 	 *
 	 * @param studentCount le nombre d'étudiants
 	 * @return {@code true} si la configuration est valide
 	 */
 	public boolean demarrer(int studentCount) {
-		if (studentCount <= 0 || studentCount >= 27)
+		if (studentCount <= 0)
 			return false;
 
+		List<String> studentNames = new ArrayList<>();
+		List<String> roomNames = new ArrayList<>();
+		for (int id = 0; id < studentCount; id++) {
+			studentNames.add(id < 26 ? String.valueOf((char) ('A' + id)) : "A" + (id - 25));
+			roomNames.add(String.valueOf(id + 1));
+		}
+		return demarrer(studentNames, roomNames);
+	}
+
+	/**
+	 * Initialise la configuration avec les noms des étudiants et des chambres.
+	 *
+	 * @param studentNames noms des étudiants
+	 * @param roomNames noms des chambres
+	 * @return {@code true} si la configuration est valide
+	 */
+	public boolean demarrer(List<String> studentNames, List<String> roomNames) {
+		if (studentNames == null || roomNames == null || studentNames.isEmpty() || studentNames.size() != roomNames.size()) {
+			return false;
+		}
+		if (!validNames(studentNames) || !validNames(roomNames)) { return false; }
 		students = new LinkedHashMap<>();
+		rooms = new LinkedHashMap<>();
 		relations = new LinkedHashSet<>();
 
-		for (char id = 'A'; id < 'A' + studentCount; id++) {
-			students.put(id, new Student(id, List.of()));
+		for (int id=0; id<studentNames.size(); id++) {
+			students.put(id, new Student(id, studentNames.get(id), List.of()));
+			rooms.put(id + 1, roomNames.get(id));
 		}
+
 		return true;
 	}
 
@@ -97,11 +159,10 @@ public class Configuration {
 	 * @param secondStudentId l'identifiant du deuxième étudiant
 	 * @return {@code true} si la relation existe
 	 */
-	public boolean containsRelation(char firstStudentId, char secondStudentId) {
-		firstStudentId = normalizeId(firstStudentId);
-		secondStudentId = normalizeId(secondStudentId);
+	public boolean containsRelation(int firstStudentId, int secondStudentId) {
 		return firstStudentId != secondStudentId
-				&& containsStudent(firstStudentId) && containsStudent(secondStudentId)
+				&& containsStudent(firstStudentId)
+				&& containsStudent(secondStudentId)
 				&& relations.contains(new Relation(firstStudentId, secondStudentId));
 	}
 
@@ -112,11 +173,10 @@ public class Configuration {
 	 * @param secondStudentId l'identifiant du deuxième étudiant
 	 * @return {@code true} si la relation est ajoutée
 	 */
-	public boolean newRelation(char firstStudentId, char secondStudentId) {
-		firstStudentId = normalizeId(firstStudentId);
-		secondStudentId = normalizeId(secondStudentId);
+	public boolean newRelation(int firstStudentId, int secondStudentId) {
 		if (firstStudentId == secondStudentId
-				|| !containsStudent(firstStudentId) || !containsStudent(secondStudentId)) {
+				|| !containsStudent(firstStudentId)
+				|| !containsStudent(secondStudentId)) {
 			return false;
 		}
 		return relations.add(new Relation(firstStudentId, secondStudentId));
@@ -129,11 +189,10 @@ public class Configuration {
 	 * @param secondStudentId l'identifiant du deuxième étudiant
 	 * @return {@code true} si la relation est supprimée
 	 */
-	public boolean removeRelation(char firstStudentId, char secondStudentId) {
-		firstStudentId = normalizeId(firstStudentId);
-		secondStudentId = normalizeId(secondStudentId);
+	public boolean removeRelation(int firstStudentId, int secondStudentId) {
 		if (firstStudentId == secondStudentId
-				|| !containsStudent(firstStudentId) || !containsStudent(secondStudentId)) {
+				|| !containsStudent(firstStudentId)
+				|| !containsStudent(secondStudentId)) {
 			return false;
 		}
 		return relations.remove(new Relation(firstStudentId, secondStudentId));
@@ -143,23 +202,20 @@ public class Configuration {
 	 * Définit les préférences d'un étudiant après vérification de chaque chambre.
 	 *
 	 * @param id l'identifiant de l'étudiant
-	 * @param preferences les numéros de chambres classés par préférence
+	 * @param preferences les identifiants de chambres classés par préférence
 	 * @return {@code true} si les préférences sont enregistrées
 	 */
-	public boolean setPreferences(char id, List<Integer> preferences) {
-		char studentId = normalizeId(id);
-		if (!containsStudent(studentId) || preferences == null || preferences.size() != getNumberStudents()) {
+	public boolean setPreferences(int id, List<Integer> preferences) {
+		if (!containsStudent(id) || preferences == null || preferences.size() != getNumberStudents()) {
 			return false;
 		}
-
-		Set<Integer> rooms = new HashSet<>();
+		Set<Integer> uniqueRooms = new HashSet<>();
 		for (Integer room : preferences) {
-			if (room == null || room < 1 || room > getNumberStudents() || !rooms.add(room)) {
+			if (room == null || room < 1 || room > getNumberStudents() || !uniqueRooms.add(room)) {
 				return false;
 			}
 		}
-
-		students.get(studentId).setPreferences(preferences);
+		students.get(id).setPreferences(preferences);
 		return true;
 	}
 
@@ -175,12 +231,18 @@ public class Configuration {
 	}
 
 	/**
-	 * Convertit l'identifiant de l'étudiant en majuscule.
+	 * Vérifie que les noms sont alphanumériques et uniques.
 	 *
-	 * @param id l'identifiant à normaliser
-	 * @return l'identifiant en majuscule
+	 * @param names liste des noms à vérifier
+	 * @return {@code true} si tous les noms sont valides
 	 */
-	private char normalizeId(char id) {
-		return Character.toUpperCase(id);
+	private boolean validNames(List<String> names) {
+		Set<String> uniqueNames = new HashSet<>();
+		for (String name : names) {
+			if (name == null || !name.matches("[a-zA-Z0-9]+") || !uniqueNames.add(name)) {
+				return false;
+			}
+		}
+		return true;
 	}
 }

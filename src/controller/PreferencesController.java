@@ -55,10 +55,9 @@ public class PreferencesController {
         preferencesContainer.getChildren().clear();
 
         List<Student> students = MainApp.config.getStudents();
-        int n = students.size();
 
         for (Student student : students) {
-            PreferenceRow row = new PreferenceRow(student,n);
+            PreferenceRow row = new PreferenceRow(student,MainApp.config);
             preferencesContainer.getChildren().add(row);
         }
     }

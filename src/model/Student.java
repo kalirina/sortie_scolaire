@@ -3,20 +3,23 @@ package model;
 import java.util.List;
 
 /**
- * Représente un étudiant avec son identifiant et ses préférences de chambres.
+ * Représente un étudiant avec son identifiant, son nom et ses préférences de chambres.
  */
 public class Student {
-	private final char id;
+	private final int id;
+	private final String name;
 	private List<Integer> preferences;
 	
 	/**
-	 * Crée un étudiant avec son identifiant et ses préférences.
+	 * Crée un étudiant avec son identifiant, son nom et ses préférences.
 	 *
 	 * @param id identifiant de l'étudiant
+	 * @param name nom de l'étudiant
 	 * @param preferences préférences de chambres
 	 */
-	public Student(char id, List<Integer> preferences) {
+	public Student(int id, String name, List<Integer> preferences) {
 		this.id = id;
+		this.name = name;
 		this.preferences = List.copyOf(preferences);
 	}
 	
@@ -25,9 +28,14 @@ public class Student {
 	 *
 	 * @return l'identifiant de l'étudiant
 	 */
-	public char getId() {
-		return id;
-	}
+	public int getId() { return id; }
+
+	/**
+	 * Retourne le nom de l'étudiant.
+	 *
+	 * @return le nom de l'étudiant
+	 */
+	public String getName() { return name; }
 
 	/**
 	 * Retourne une copie des préférences de l'étudiant.
