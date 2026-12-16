@@ -20,6 +20,11 @@
    <top>
       <StackPane prefHeight="120.0" styleClass="page-header">
          <children>
+            <Label text="Répartition des chambres" styleClass="page-title" StackPane.alignment="TOP_CENTER">
+               <font>
+                  <Font name="System Bold" size="24.0"/>
+               </font>
+            </Label>
             <Label text="Cliquez sur une chambre pour modifier l'affectation." styleClass="page-instruction" StackPane.alignment="BOTTOM_LEFT">
                <font>
                   <Font size="14.0"/>

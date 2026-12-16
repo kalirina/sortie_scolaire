@@ -1,0 +1,13 @@
+.start-title {
+    -fx-font-size: 40px;
+    -fx-font-weight: bold;
+}
+
+.menu-button {
+    -fx-font-size: 16px;
+    -fx-cursor: hand;
+}
+
+.exit-button {
+    -fx-cursor: hand;
+}

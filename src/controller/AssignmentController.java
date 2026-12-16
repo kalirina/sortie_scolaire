@@ -75,7 +75,6 @@ public class AssignmentController {
                 row.setJealous(jealousStudents.contains(student));
             }
         }
-
         updateScore(jealousStudents.size());
     }
 
