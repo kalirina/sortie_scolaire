@@ -9,11 +9,12 @@ JAVAFX_MODULES := javafx.controls,javafx.fxml
 CONSOLE_SOURCES := $(shell find src/console src/io src/model src/service -name '*.java')
 FRONTEND_SOURCES := $(shell find src/controller src/io src/model src/service src/view -name '*.java')
 CONSOLE_BUILD_DIR := bin/console
+TEST_BUILD_DIR := bin/tests
 FRONTEND_BUILD_DIR := bin/frontend
 DOCS_DIR := docs
 ARGS ?=
 
-.PHONY: all compile run console compile-console run-console frontend compile-frontend run-frontend javadoc clean clean-submission
+.PHONY: all compile run console compile-console run-console test frontend compile-frontend run-frontend javadoc clean clean-submission
 
 all: compile-console
 
@@ -30,6 +31,11 @@ compile-console:
 
 run-console: compile-console
 	$(JAVA) -cp $(CONSOLE_BUILD_DIR) console.Main $(ARGS)
+
+test: compile-console
+	mkdir -p $(TEST_BUILD_DIR)
+	$(JAVAC) -encoding $(ENCODING) -cp $(CONSOLE_BUILD_DIR) -d $(TEST_BUILD_DIR) testes/back/BackTests.java
+	$(JAVA) -cp $(CONSOLE_BUILD_DIR):$(TEST_BUILD_DIR) back.BackTests
 
 frontend: run-frontend
 

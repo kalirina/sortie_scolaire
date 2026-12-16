@@ -3,6 +3,7 @@ package console;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.Scanner;
@@ -45,8 +46,13 @@ public class ConsoleController {
 			try {
 				configurationPath = Path.of(args[0]);
 				configuration = new ConfigurationInput().read(configurationPath);
+			} catch (NoSuchFileException exception) {
+				System.err.println("Erreur : le fichier \"" + args[0] + "\" est introuvable.");
+				scanner.close();
+				return;
 			} catch (IOException | IllegalArgumentException exception) {
-				System.err.println(exception.getMessage());
+				System.err.println("Erreur lors du chargement du fichier \"" + args[0] + "\" : "
+						+ exception.getMessage());
 				scanner.close();
 				return;
 			}

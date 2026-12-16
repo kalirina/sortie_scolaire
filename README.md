@@ -108,6 +108,14 @@ Pour supprimer les fichiers compilés et la documentation générée :
 make clean
 ```
 
+### Testes
+
+Pour exécuter les tests unitaires, utilisez la commande suivante depuis la racine du projet :
+
+```bash
+make test
+```
+
 ## Bilan du projet
 
 ### Partie 1
@@ -201,3 +209,7 @@ Nous avons également appris à utiliser des records pour représenter simplemen
 ### Frontend JavaFX
 
 ...
+
+### Testes
+
+Pour tester les fonctionnalités du programme, nous avons implémenté des tests permettant de détecter les erreurs dans les principales classes. Ils se trouvent dans le package `testes`.
