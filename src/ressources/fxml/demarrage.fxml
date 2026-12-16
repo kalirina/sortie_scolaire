@@ -1,16 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="controller.DemarrageController"
-      alignment="CENTER" spacing="60"
-      prefWidth="600" prefHeight="400">
-
-    <Label text="SORTIE SCOLAIRE" style="-fx-font-size: 28px; -fx-font-weight: bold;" />
-
-    <Button text="Press to start" onAction="#handleStart" />
-
-</VBox>
+<StackPane prefHeight="600.0" prefWidth="800.0" styleClass="start-page" stylesheets="@../css/demarrage.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.DemarrageController">
+    <children>
+        <BorderPane>
+            <center>
+                <VBox alignment="CENTER" prefHeight="400" prefWidth="600" spacing="20.0" BorderPane.alignment="CENTER">
+                    <Label styleClass="start-title" text="SORTIE SCOLAIRE"/>
+                    <Region prefHeight="63.0"/>
+                    <Button fx:id="startButton" onAction="#handleStart" prefHeight="40.0" prefWidth="250.0" styleClass="menu-button" text="Configuration manuelle"/>
+                    <Button fx:id="importButton" mnemonicParsing="false" onAction="#handleImport" prefHeight="40.0" prefWidth="250.0" styleClass="menu-button" text="Importer une configuration"/>
+                </VBox>
+            </center>
+            <bottom>
+                <HBox alignment="CENTER_RIGHT" prefHeight="100.0" BorderPane.alignment="CENTER_RIGHT">
+                    <children>
+                        <Button fx:id="exitButton" mnemonicParsing="false" onAction="#handleExit" styleClass="exit-button" text="Quitter"/>
+                    </children>
+                    <padding>
+                        <Insets bottom="30.0" left="30.0" right="30.0" top="30.0"/>
+                    </padding>
+                </HBox>
+            </bottom>
+        </BorderPane>
+    </children>
+</StackPane>

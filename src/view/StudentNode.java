@@ -10,6 +10,7 @@ import javafx.css.PseudoClass;
 public class StudentNode  extends StackPane {
     private final Student student;
     private static final PseudoClass SELECTED = PseudoClass.getPseudoClass("selected");
+    private static final PseudoClass JEALOUS = PseudoClass.getPseudoClass("jealous");
 
     public StudentNode(Student student, double radius){
         this.student = student;
@@ -34,5 +35,14 @@ public class StudentNode  extends StackPane {
 
     public void setSelected(boolean selected) {
         pseudoClassStateChanged(SELECTED, selected);
+    }
+
+    /**
+     * Modifie l'état visuel d'un étudiant jaloux.
+     *
+     * @param jealous true si l'étudiant est jaloux
+     */
+    public void setJealous(boolean jealous) {
+        pseudoClassStateChanged(JEALOUS, jealous);
     }
 }

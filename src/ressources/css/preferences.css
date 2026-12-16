@@ -1,0 +1,10 @@
+.preference-row {
+    -fx-border-color: transparent transparent #D0D0D0 transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.sticky-student {
+    -fx-background-color: -fx-background;
+    -fx-border-color: transparent #D0D0D0 #D0D0D0 transparent;
+    -fx-border-width: 0 1 1 0;
+}

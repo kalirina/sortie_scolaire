@@ -3,14 +3,22 @@ package view;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import javafx.scene.shape.Rectangle;
+import javafx.css.PseudoClass;
 
-/* Représentation graphique d'une chambre */
-
+/**
+ * Représentation graphique d'une chambre.
+ */
 public class RoomNode extends StackPane {
 
     private final int roomId;
+    private static final PseudoClass ASSIGNED = PseudoClass.getPseudoClass("assigned");
 
-    /* Constructeur */
+    /**
+     * Crée une représentation graphique d'une chambre.
+     *
+     * @param roomId identifiant de la chambre
+     * @param size taille de la chambre en pixels
+     */
     public RoomNode(int roomId, double size){
         this.roomId = roomId;
         this.getStyleClass().add("room-node");
@@ -26,8 +34,21 @@ public class RoomNode extends StackPane {
         getStylesheets().add(RoomNode.class.getResource("/ressources/css/room.css").toExternalForm());
     }
 
-    /* roomId getter */
+    /**
+     * Renvoie l'identifiant de la chambre.
+     *
+     * @return identifiant de la chambre
+     */
     public int getRoomId(){
         return roomId;
+    }
+
+    /**
+     * Modifie l'état visuel de la chambre attribuée.
+     *
+     * @param assigned true si la chambre est attribuée
+     */
+    public void setAssigned(boolean assigned) {
+        pseudoClassStateChanged(ASSIGNED, assigned);
     }
 }
