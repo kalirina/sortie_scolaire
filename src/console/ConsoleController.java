@@ -23,15 +23,15 @@ public class ConsoleController {
 	 * @param args les arguments de lancement du programme
 	 */
 	public void run(String[] args) {
-		Scanner sc = new Scanner(System.in);
+		Scanner scanner = new Scanner(System.in);
 		Configuration configuration = new Configuration();
 		ConfigurationParser parser = new ConfigurationParser();
 
-		System.out.println("Bienvenue au système de repartition de vos étudiants dans les chambres d'hotel séparés");
+		System.out.println("Bienvenue dans l’application de répartition des étudiants dans les chambres d’hôtel.");
 
 		if (args.length > 1) {
-			System.err.println("Veuillez indiquer au maximum un chemin de fichier.");
-			sc.close();
+			System.err.println("Veuillez indiquer au plus un chemin de fichier.");
+			scanner.close();
 			return;
 		}
 
@@ -41,121 +41,135 @@ public class ConsoleController {
 				configuration = new ConfigurationInput().read(Path.of(args[0]));
 			} catch (IOException | IllegalArgumentException exception) {
 				System.err.println(exception.getMessage());
-				sc.close();
+				scanner.close();
 				return;
 			}
-			System.out.println("Configuration chargée depuis le fichier " + args[0]);
+			System.out.println("La configuration a été chargée depuis le fichier " + args[0] + ".");
 		} else {
+			configurationMenu(scanner, configuration, parser);
+		}
 
-			// Initialise le programme avec le nombre total d'étudiants.
-			while (true) {
-				System.out.println("Veuillez saisir le nombre total d'étudiants:");
-				var groupSize = parser.parseGroupSize(sc.nextLine());
-				if (groupSize.isPresent() && configuration.demarrer(groupSize.get())) {
-					break;
-				}
-			}
+		RoomAssignment assignment = new AssignmentService().solveNaive(configuration);
+		ScoreCalculator scoreCalculator = new ScoreCalculator();
+		assignmentMenu(scanner, configuration, assignment, scoreCalculator, parser);
+	}
 
-			System.out.println("Voila les noms de vos etudiants:");
-			System.out.println(configuration.getStudentIds());
-
-			// Configure le groupe à l'aide du menu.
-			boolean configuring = true;
-			while (configuring) {
-				System.out.println("\nVeuillez choisir une action:");
-				System.out.println("1 - Ajouter une relation entre deux personnes");
-				System.out.println("2 - Ajouter les préférences d’une personne");
-				System.out.println("3 - Fin de configuration de groupe\n");
-
-				switch (sc.nextLine().trim()) {
-					case "1" -> {
-						while (true) {
-							System.out.println("\nListe de relations : " + configuration.getRelations());
-							System.out.println("Entrez une relation de deux personnes (ex: A B) ou 0 pour finir:");
-							String line = sc.nextLine();
-							if (line.trim().equals("0")) {
-								break;
-							}
-							boolean added = false;
-							var pair = parser.parseStudentPair(line);
-							if (pair.isPresent()) {
-								var studentPair = pair.get();
-								added = configuration.newRelation(
-										studentPair.firstStudentId(), studentPair.secondStudentId());
-							}
-							System.out.println(added ? "Relation ajouté" : "Invalid answer");
-						}
-					}
-					case "2" -> {
-						while (true) {
-							System.out.println("\nListe de préférences : " + configuration.getStudents().stream()
-									.map(student -> student.getId() + " " + student.getPreferences()).toList());
-							System.out.println("Entrez les preference d'une personne (ex: A 1 2 3) ou 0 pour finir:");
-							String line = sc.nextLine();
-							if (line.trim().equals("0")) {
-								break;
-							}
-							boolean updated = false;
-							var input = parser.parsePreferences(line);
-							if (input.isPresent()) {
-								var preferenceInput = input.get();
-								updated = configuration.setPreferences(
-										preferenceInput.studentId(), preferenceInput.preferences());
-							}
-							System.out.println(updated ? "Préférence ajouté" : "La reponse n'est pas valide");
-						}
-					}
-					case "3" -> {
-						if (configuration.readyToConstruction()) {
-							configuring = false;
-						} else {
-							System.out.println("Les préférnces ne sont pas définies pour toutes les personnes");
-						}
-					}
-					default -> System.out.println("Invalid answer");
-				}
+	/**
+	 * Configure le groupe en recueillant sa taille, ses relations et les préférences des étudiants.
+	 *
+	 * @param scanner lecteur des saisies de l'utilisateur
+	 * @param configuration configuration du groupe à renseigner
+	 * @param parser analyseur des saisies de l'utilisateur
+	 */
+	private void configurationMenu(Scanner scanner, Configuration configuration, ConfigurationParser parser) {
+		// Initialise le programme avec le nombre total d'étudiants.
+		while (true) {
+			System.out.println("Veuillez saisir le nombre total d’étudiants :");
+			var groupSize = parser.parseGroupSize(scanner.nextLine());
+			if (groupSize.isPresent() && configuration.demarrer(groupSize.get())) {
+				break;
 			}
 		}
 
-		// Effectue l'affectation initiale.
-		RoomAssignment assignment = new AssignmentService().solveNaive(configuration);
-		ScoreCalculator scoreCalculator = new ScoreCalculator();
+		System.out.println("Voici les identifiants de vos étudiants :");
+		System.out.println(configuration.getStudentIds());
+
+		// Configure le groupe à l'aide du menu.
+		boolean configuring = true;
+		while (configuring) {
+			System.out.println("\nVeuillez choisir une action :");
+			System.out.println("1 - Ajouter une relation entre deux étudiants");
+			System.out.println("2 - Saisir les préférences d’un étudiant");
+			System.out.println("3 - Terminer la configuration du groupe\n");
+
+			switch (scanner.nextLine().trim()) {
+				case "1" -> {
+					System.out.println("\nRelations actuelles : " + configuration.getRelations());
+					System.out.println("Veuillez saisir les identifiants de deux étudiants (ex. : A B) :");
+					String line = scanner.nextLine();
+					boolean added = false;
+					var pair = parser.parseStudentPair(line);
+					if (pair.isPresent()) {
+						var studentPair = pair.get();
+						added = configuration.newRelation(
+								studentPair.firstStudentId(), studentPair.secondStudentId());
+					}
+					System.out.println(added ? "Relation ajoutée." : "Impossible d’ajouter cette relation. Veuillez vérifier votre saisie.");
+				}
+				case "2" -> {
+					System.out.println("\nPréférences actuelles : " + configuration.getStudents().stream()
+							.map(student -> student.getId() + " " + student.getPreferences()).toList());
+					System.out.println("Veuillez saisir l’identifiant d’un étudiant, suivi de ses préférences (ex. : A 1 2 3) :");
+					String line = scanner.nextLine();
+					boolean updated = false;
+					var input = parser.parsePreferences(line);
+					if (input.isPresent()) {
+						var preferenceInput = input.get();
+						updated = configuration.setPreferences(
+								preferenceInput.studentId(), preferenceInput.preferences());
+					}
+					System.out.println(updated ? "Préférences enregistrées." : "Préférences invalides. Veuillez vérifier votre saisie.");
+				}
+				case "3" -> {
+					if (configuration.readyToConstruction()) {
+						configuring = false;
+					} else {
+						System.out.println("Veuillez définir les préférences de chaque étudiant avant de terminer la configuration.");
+					}
+				}
+				default -> System.out.println("Votre choix n’est pas valide. Veuillez réessayer.");
+			}
+		}
+	}
+
+	/**
+	 * Affiche et permet de modifier l'affectation des chambres.
+	 *
+	 * @param scanner lecteur des saisies de l'utilisateur
+	 * @param configuration configuration du groupe
+	 * @param assignment affectation à afficher et à modifier
+	 * @param scoreCalculator calculateur du nombre d'étudiants jaloux
+	 * @param parser analyseur des identifiants saisis pour les échanges
+	 */
+	private void assignmentMenu(Scanner scanner, Configuration configuration, RoomAssignment assignment,
+			ScoreCalculator scoreCalculator, ConfigurationParser parser) {
 		printAssignments(configuration, assignment);
 		printScore(scoreCalculator, configuration, assignment);
 
 		// Permet de modifier l'affectation initiale.
 		while (true) {
-			System.out.println("\nVeuillez choisir une action:");
-			System.out.println("1 - Echanger les chambres de deux personnes");
-			System.out.println("2 - Afficher le nombre de personnes jalouses");
-			System.out.println("3 - Fin\n");
-			switch (sc.nextLine().trim()) {
+			System.out.println("\nVeuillez choisir une action :");
+			System.out.println("1 - Échanger les chambres de deux étudiants");
+			System.out.println("2 - Afficher le nombre d’étudiants jaloux");
+			System.out.println("3 - Terminer\n");
+			switch (scanner.nextLine().trim()) {
 				case "1" -> {
 					while (true) {
 						printAssignments(configuration, assignment);
-					printScore(scoreCalculator, configuration, assignment);
-					System.out.println("Entrez deux personnes pour echanger les chambres (ex: A B) ou 0 pour finir:");
-					String line = sc.nextLine();
-					if (line.trim().equals("0")) {
-						break;
+						printScore(scoreCalculator, configuration, assignment);
+						System.out.println("Veuillez saisir les identifiants de deux étudiants pour échanger leurs chambres "
+								+ "(ex. : A B), ou 0 pour revenir au menu :");
+						String line = scanner.nextLine();
+						if (line.trim().equals("0")) {
+							break;
+						}
+						boolean changed = false;
+						var pair = parser.parseStudentPair(line);
+						if (pair.isPresent()) {
+							var studentPair = pair.get();
+							changed = swapIfValid(configuration, assignment,
+									studentPair.firstStudentId(), studentPair.secondStudentId());
+						}
+						System.out.println(changed ? "Échange effectué." : "Échange impossible. Veuillez vérifier les identifiants saisis.");
 					}
-					boolean changed = false;
-					var pair = parser.parseStudentPair(line);
-					if (pair.isPresent()) {
-						var studentPair = pair.get();
-						changed = swapIfValid(configuration, assignment,
-								studentPair.firstStudentId(), studentPair.secondStudentId());
-					}
-					System.out.println(changed ? "Echange effectué" : "Invalid answer");
-				}
 				}
 				case "2" -> printScore(scoreCalculator, configuration, assignment);
 				case "3" -> {
-					System.out.println("Construction finished");
-					sc.close();
+					System.out.println("Fin de la configuration.");
+					scanner.close();
 					return;
 				}
-				default -> System.out.println("Invalid answer");
+				default -> System.out.println("Votre choix n’est pas valide. Veuillez réessayer.");
 			}
 		}
 	}
@@ -187,7 +201,7 @@ public class ConsoleController {
 	 * @param assignment l'affectation courante
 	 */
 	private void printAssignments(Configuration configuration, RoomAssignment assignment) {
-		System.out.println("\nLes affectations courantes:");
+		System.out.println("\nAffectations actuelles :");
 		for (Student student : configuration.getStudents()) {
 			System.out.println(student.getId() + " : " + assignment.roomOf(student.getId()));
 		}
@@ -202,6 +216,7 @@ public class ConsoleController {
 	 */
 	private void printScore(ScoreCalculator scoreCalculator, Configuration configuration,
 			RoomAssignment assignment) {
-		System.out.println("Le score de jalousité: " + scoreCalculator.calculateScore(configuration, assignment));
+		System.out.println("Nombre d’étudiants jaloux : "
+				+ scoreCalculator.calculateScore(configuration, assignment));
 	}
 }

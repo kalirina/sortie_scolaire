@@ -80,10 +80,28 @@ public class ConfigurationParser {
 		return Optional.of(new PreferenceInput(Character.toUpperCase(parts[0].charAt(0)), preferences));
 	}
 
+	/**
+	 * Identifiants des deux étudiants d'une relation.
+	 *
+	 * @param firstStudentId identifiant du premier étudiant
+	 * @param secondStudentId identifiant du second étudiant
+	 */
 	public record StudentPair(char firstStudentId, char secondStudentId) {
 	}
 
+	/**
+	 * Identifiant d'un étudiant et préférences de chambres analysées.
+	 *
+	 * @param studentId identifiant de l'étudiant
+	 * @param preferences préférences de chambres
+	 */
 	public record PreferenceInput(char studentId, List<Integer> preferences) {
+		/**
+		 * Crée une entrée avec une copie non modifiable des préférences.
+		 *
+		 * @param studentId identifiant de l'étudiant
+		 * @param preferences préférences de chambres
+		 */
 		public PreferenceInput {
 			preferences = List.copyOf(preferences);
 		}
