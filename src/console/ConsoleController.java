@@ -69,41 +69,31 @@ public class ConsoleController {
 
 				switch (scanner.nextLine().trim()) {
 					case "1" -> {
-						while (true) {
-							System.out.println("\nListe de relations : " + configuration.getRelations());
-							System.out.println("Entrez une relation de deux personnes (ex: A B) ou 0 pour finir:");
-							String line = scanner.nextLine();
-							if (line.trim().equals("0")) {
-								break;
-							}
-							boolean added = false;
-							var pair = parser.parseStudentPair(line);
-							if (pair.isPresent()) {
-								var studentPair = pair.get();
-								added = configuration.newRelation(
-										studentPair.firstStudentId(), studentPair.secondStudentId());
-							}
-							System.out.println(added ? "Relation ajouté" : "Réponse invalide");
+						System.out.println("\nListe de relations : " + configuration.getRelations());
+						System.out.println("Entrez une relation de deux personnes (ex: A B):");
+						String line = scanner.nextLine();
+						boolean added = false;
+						var pair = parser.parseStudentPair(line);
+						if (pair.isPresent()) {
+							var studentPair = pair.get();
+							added = configuration.newRelation(
+									studentPair.firstStudentId(), studentPair.secondStudentId());
 						}
+						System.out.println(added ? "Relation ajouté" : "Réponse invalide");
 					}
 					case "2" -> {
-						while (true) {
-							System.out.println("\nListe de préférences : " + configuration.getStudents().stream()
-									.map(student -> student.getId() + " " + student.getPreferences()).toList());
-							System.out.println("Entrez les preference d'une personne (ex: A 1 2 3) ou 0 pour finir:");
-							String line = scanner.nextLine();
-							if (line.trim().equals("0")) {
-								break;
-							}
-							boolean updated = false;
-							var input = parser.parsePreferences(line);
-							if (input.isPresent()) {
-								var preferenceInput = input.get();
-								updated = configuration.setPreferences(
-										preferenceInput.studentId(), preferenceInput.preferences());
-							}
-							System.out.println(updated ? "Préférence ajouté" : "La reponse n'est pas valide");
+						System.out.println("\nListe de préférences : " + configuration.getStudents().stream()
+								.map(student -> student.getId() + " " + student.getPreferences()).toList());
+						System.out.println("Entrez les preference d'une personne (ex: A 1 2 3):");
+						String line = scanner.nextLine();
+						boolean updated = false;
+						var input = parser.parsePreferences(line);
+						if (input.isPresent()) {
+							var preferenceInput = input.get();
+							updated = configuration.setPreferences(
+									preferenceInput.studentId(), preferenceInput.preferences());
 						}
+						System.out.println(updated ? "Préférence ajouté" : "La reponse n'est pas valide");
 					}
 					case "3" -> {
 						if (configuration.readyToConstruction()) {
