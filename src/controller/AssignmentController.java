@@ -52,7 +52,7 @@ public class AssignmentController {
     private void generateAssignment() {
         preferencesContainer.getChildren().clear();
 
-        int n = MainApp.config.getN();
+        int n = MainApp.config.getNumberStudents();
 
         for (Student student : MainApp.config.getStudents()) {
             PreferenceRow row = new PreferenceRow(student, n, false);
