@@ -172,14 +172,3 @@ Dans ce package, nous avons regroupé les classes responsables de la lecture des
 Nous avons également appris à utiliser des records pour représenter simplement des données associées à une saisie, comme une relation entre deux étudiants ou les préférences d'un étudiant.
 
 A COMPLETER POUR EXPORT EN FICHIER
-
-## Responsabilités
-
-- Conception et architecture : Irina Kalinina & Dina Shubina
-
-- io : Irina Kalinina
-- model : Irina Kalinina & Dina Shubina
-- service : Irina Kalinina & Dina Shubina
-- console : Irina Kalinina
-
-- Frontend : Dina Shubina
