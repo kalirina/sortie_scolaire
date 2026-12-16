@@ -5,14 +5,20 @@ import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
+import javafx.scene.control.Alert;
+import javafx.concurrent.Task;
+import javafx.scene.control.Button;
 
 import model.Student;
 import model.RoomAssignment;
 import service.AssignmentService;
 import service.ScoreCalculator;
 import view.PreferenceRow;
+import io.AssignmentOutput;
 
 import java.io.IOException;
+import java.io.File;
 import java.util.Set;
 import java.util.Map;
 
@@ -23,6 +29,7 @@ public class AssignmentController {
 
     private final AssignmentService assignmentService = new AssignmentService();
     private final ScoreCalculator scoreCalculator = new ScoreCalculator();
+    private final AssignmentOutput assignmentOutput = new AssignmentOutput();
 
     private RoomAssignment assignment;
 
@@ -34,6 +41,15 @@ public class AssignmentController {
 
     @FXML
     private Label scoreLabel;
+
+    @FXML
+    private Button optimizeButton;
+
+    @FXML
+    private Button saveButton;
+
+    @FXML
+    private Button backButton;
 
     /**
      * Initialise l'interface de répartition des chambres.
@@ -109,19 +125,94 @@ public class AssignmentController {
     }
 
     /**
-     * Optimise la répartition des chambres.
+     * Recherche automatiquement une meilleure affectation sans bloquer l'interface.
      */
     @FXML
     private void handleOptimize() {
-        // TODO
+        setOptimizing(true);
+
+        Task<RoomAssignment> task = new Task<>() {
+            @Override
+            protected RoomAssignment call() {
+                return assignmentService.solveOptimized(MainApp.config);
+            }
+        };
+
+        task.setOnSucceeded(event -> {
+            RoomAssignment optimizedAssignment = task.getValue();
+            int currentScore = scoreCalculator.calculateScore(MainApp.config, assignment);
+            int optimizedScore = scoreCalculator.calculateScore(MainApp.config, optimizedAssignment);
+
+            if (optimizedScore < currentScore) {
+                assignment = optimizedAssignment;
+                updateAssignment();
+            }
+
+            setOptimizing(false);
+        });
+
+        task.setOnFailed(event -> {
+            setOptimizing(false);
+            showAlert(Alert.AlertType.ERROR, "Erreur d'optimisation", task.getException().getMessage());
+        });
+
+        Thread thread = new Thread(task);
+        thread.setDaemon(true);
+        thread.start();
     }
 
     /**
-     * Enregistre la répartition actuelle.
+     * Active ou désactive les interactions pendant l'optimisation.
+     *
+     * @param optimizing indique si une optimisation est en cours
+     */
+    private void setOptimizing(boolean optimizing) {
+        optimizeButton.setDisable(optimizing);
+        saveButton.setDisable(optimizing);
+        backButton.setDisable(optimizing);
+        preferencesContainer.setDisable(optimizing);
+        optimizeButton.setText(optimizing ? "Calcul..." : "Optimiser");
+    }
+
+    /**
+     * Enregistre l'affectation actuelle dans un fichier choisi par l'utilisateur.
      */
     @FXML
     private void handleSave() {
-        // TODO
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Enregistrer la solution");
+        fileChooser.setInitialFileName("solution.txt");
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Fichiers texte (*.txt)", "*.txt"));
+
+        File file = fileChooser.showSaveDialog(preferencesContainer.getScene().getWindow());
+
+        if (file == null) {
+            return;
+        }
+
+        try {
+            int score = scoreCalculator.calculateScore(MainApp.config, assignment);
+            assignmentOutput.write(file.toPath(), assignment, score);
+            showAlert(Alert.AlertType.INFORMATION, "Enregistrement réussi", "La solution a été enregistrée avec succès.");
+        } catch (IOException exception) {
+            showAlert(Alert.AlertType.ERROR, "Erreur d'enregistrement", exception.getMessage());
+        }
+    }
+
+    /**
+     * Affiche une boîte de dialogue.
+     *
+     * @param type type de la boîte de dialogue
+     * @param title titre du message
+     * @param message contenu du message
+     */
+    private void showAlert(Alert.AlertType type, String title, String message) {
+        Alert alert = new Alert(type);
+        alert.initOwner(preferencesContainer.getScene().getWindow());
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 
     /**
