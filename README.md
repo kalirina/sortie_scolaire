@@ -108,20 +108,78 @@ Pour supprimer les fichiers compilés et la documentation générée :
 make clean
 ```
 
-## Structure du projet
+## Bilan du projet
 
-### Parties 1 et 2
+### Partie 1
 
-ce que etait developpe lors de la 1 partie et apres
+La première partie du projet consistait à développer la gestion de la configuration du groupe et la simulation de la répartition des chambres avec un algorithme naïf.  
+La couche métier se trouvait dans un seul package nommé `part_1`, qui contenait les classes suivantes :
+1. `Configuration` : ajout des préférences et des relations.
+2. `Construction` : simulation de la répartition des chambres avec un algorithme naïf, gestion des échanges de chambres et calcul de la jalousie.
+3. `Main` : gestion de l'affichage et des interactions depuis la console.
+4. `RoomAssignment` : stockage de l'affectation des chambres, attribution d'une chambre à un étudiant et échange de chambres.
+5. `Student` : représentation d'un étudiant avec son identifiant et ses préférences.
 
-### Composants principaux :
+Les remarques formulées dans le feedback de l'enseignant de la première partie ont été prises en compte, notamment :
+- la suppression des messages restés affichés après une saisie incorrecte (Nous sommes desolées que cela a arrivé) ;
+- l'application de la convention camelCase et l'utilisation de noms de variables et de méthodes plus informatifs ;
+- le découpage des méthodes longues en méthodes plus courtes afin d'améliorer la lisibilité ;
+- l'ajout de limites permettant d'éviter les boucles infinies dans les options 1 et 2 de la configuration ;
+- l'amélioration du stockage des préférences ;
+- l'utilisation de Javadoc ;
+- l'attention portée aux fichiers inutiles présents dans le dépôt.
 
-Diagramme de classes UML et explication des choix de développement (types Optional, record et patrons de conception) : à déplacer éventuellement vers la Javadoc.
+### Partie 2
 
-### Interface utilisateur :
+Après des échanges au sein du binôme, nous avons décidé de refactoriser le code pour le rendre plus orienté objet, modulaire et extensible. Nous avons introduit plusieurs packages pour organiser les classes selon leurs responsabilités.
+Principaux packages et classes :
 
-- **Frontend JavaFX (en développement)** : Interface graphique du logiciel de gestion et de répartition des chambres pour un voyage de groupe.
+1. `model` : représentation des entités du domaine (`Student`, `Configuration`, `Relation`, `RoomAssignment`) ;
+2. `service` : logique métier pour la répartition des chambres et le calcul de jalousie (`AssignmentService`, `ScoreCalculator`) ;
+3. `io` : analyse des saisies et lecture des fichiers de configuration (`ConfigurationInput`, `ConfigurationParser`) ;
+4. `console` : déroulement de l'application en ligne de commande et interactions avec l'utilisateur (`ConsoleController`, `Main`).
 
-### Documentation :
+#### model
 
-Réalisé avec Javadoc
+Nous avons décidé de stocker dans ce package les classes représentant les éléments principaux du problème : les étudiants, les relations, la configuration du groupe et les affectations de chambres. L'ajout de la classe `Relation` a facilité la gestion des liens entre les étudiants. Les classes `Student` et `RoomAssignment` ont subi moins de modifications lors de la refactorisation.
+
+#### service
+
+Ce package est responsable de la répartition des chambres. 
+
+La méthode `solveNaive` de `AssignmentService` construit une affectation initiale en attribuant à chaque étudiant sa chambre préférée parmi celles encore disponibles. Il s'agit d'une solution naïve, réalisée sans recherche d'une affectation globalement optimale. 
+
+A COMPLETER POUR SOLUTION OPTIMISEE
+
+`ScoreCalculator` calcule le nombre d'étudiants jaloux pour une affectation donnée : un étudiant est jaloux lorsqu'une personne avec laquelle il est lié occupe une chambre qu'il préfère à la chambre qui lui a été attribuée. 
+
+#### console
+
+La gestion du programme en mode console n'est plus placée directement dans `Main`, mais dans la classe `ConsoleController`, afin de séparer le point d'entrée de la logique interactive. `Main` contient uniquement la méthode `main`, qui lance le programme, tandis que `ConsoleController` orchestre les interactions avec l'utilisateur et la gestion de la configuration.
+
+La méthode `run` est divisée en deux phases. La première permet de configurer le groupe manuellement ou de charger une configuration depuis un fichier. La seconde lance l'affectation initiale selon la solution naïve, affiche les chambres attribuées et le nombre d'étudiants jaloux, puis permet d'effectuer des échanges de chambres.
+
+A COMPLETER POUR LA POSSIBILITE D'EXPORT EN FICHIER
+
+#### io
+
+Dans ce package, nous avons regroupé les classes responsables de la lecture des données et de leur analyse.
+
+`ConfigurationParser` transforme les saisies de la console en informations exploitables, telles que le nombre d'étudiants, les relations et les préférences. Cette organisation sépare la gestion des entrées de la logique métier. Nous avons appris à utiliser `Optional` lorsqu'une saisie peut être valide ou invalide, afin d'éviter l'utilisation de `null`.
+
+`ConfigurationInput` lit un fichier texte, vérifie sa syntaxe et construit l'objet `Configuration`. Cette construction s'effectue en trois étapes : analyse des lignes, vérification de leur validité, puis création de la configuration du groupe. Nous avons utilisé les classes `Pattern` et `Matcher` pour vérifier la syntaxe des lignes du fichier et détecter les correspondances avec les expressions régulières.
+
+Nous avons également appris à utiliser des records pour représenter simplement des données associées à une saisie, comme une relation entre deux étudiants ou les préférences d'un étudiant.
+
+A COMPLETER POUR EXPORT EN FICHIER
+
+## Responsabilités
+
+- Conception et architecture : Irina Kalinina & Dina Shubina
+
+- io : Irina Kalinina
+- model : Irina Kalinina & Dina Shubina
+- service : Irina Kalinina & Dina Shubina
+- console : Irina Kalinina
+
+- Frontend : Dina Shubina
