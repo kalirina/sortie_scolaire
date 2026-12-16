@@ -108,6 +108,14 @@ Pour supprimer les fichiers compilés et la documentation générée :
 make clean
 ```
 
+### Testes
+
+Pour exécuter les tests unitaires, utilisez la commande suivante depuis la racine du projet :
+
+```bash
+make test
+```
+
 ## Bilan du projet
 
 ### Partie 1
@@ -136,32 +144,57 @@ Principaux packages et classes :
 
 1. `model` : représentation des entités du domaine (`Student`, `Configuration`, `Relation`, `RoomAssignment`) ;
 2. `service` : logique métier pour la répartition des chambres et le calcul de jalousie (`AssignmentService`, `ScoreCalculator`) ;
-3. `io` : analyse des saisies et lecture des fichiers de configuration (`ConfigurationInput`, `ConfigurationParser`) ;
+3. `io` : analyse des saisies, lecture des fichiers de configuration et écriture des solutions (`ConfigurationInput`, `ConfigurationParser`, `AssignmentOutput`) ;
 4. `console` : déroulement de l'application en ligne de commande et interactions avec l'utilisateur (`ConsoleController`, `Main`).
 
-#### model
+#### package model
 
 Nous avons décidé de stocker dans ce package les classes représentant les éléments principaux du problème : les étudiants, les relations, la configuration du groupe et les affectations de chambres. L'ajout de la classe `Relation` a facilité la gestion des liens entre les étudiants. Les classes `Student` et `RoomAssignment` ont subi moins de modifications lors de la refactorisation.
 
-#### service
+#### package service
 
 Ce package est responsable de la répartition des chambres. 
 
 La méthode `solveNaive` de `AssignmentService` construit une affectation initiale en attribuant à chaque étudiant sa chambre préférée parmi celles encore disponibles. Il s'agit d'une solution naïve, réalisée sans recherche d'une affectation globalement optimale. 
 
-A COMPLETER POUR SOLUTION OPTIMISEE
+La méthode `solveApproximated` reprend l'algorithme approximatif proposé dans le sujet. Elle part de l'affectation naïve, puis effectue `k` tentatives d'échange : elle choisit au hasard deux étudiants liés et échange leurs chambres. L'échange est conservé uniquement s'il réduit le nombre d'étudiants jaloux ; sinon, l'affectation précédente est rétablie.
+
+Pour améliorer cette approche, nous avons introduit la méthode `solveOptimized` qui utilise une recherche par échanges avec amélioration. À chaque étape, elle examine toutes les paires d'étudiants et sélectionne l'échange qui réduit le plus le nombre d'étudiants jaloux. Le calcul du score porte seulement sur les étudiants susceptibles d'être affectés par l'échange. La recherche s'arrête lorsqu'aucun échange ne permet d'améliorer le score. Cette méthode trouve un optimum local, mais ne garantit pas de trouver la meilleure affectation globale.
+
+Le pseudo-code de l'algorithme optimisé :
+
+```text
+Entrée : un groupe E
+Résultat : une affectation personne/chambre
+S <- solutionNaive(E)
+tant que coût(S) > 0 faire
+    S' <- S
+    meilleurGain <- 0
+    pour chaque paire (p, q) de personnes de E faire
+        concernées <- p, q et leurs voisins
+        coûtAvant <- nombre de personnes jalouses parmi concernées dans S
+        T <- échanger les chambres de p et q dans S
+        gain <- coûtAvant - nombre de personnes jalouses parmi concernées dans T
+        si gain > meilleurGain alors
+            meilleurGain <- gain
+            S' <- T
+        fin si
+    fin pour
+    si S' = S alors arrêter
+    S <- S'
+fin tant que
+retourner S
+```
 
 `ScoreCalculator` calcule le nombre d'étudiants jaloux pour une affectation donnée : un étudiant est jaloux lorsqu'une personne avec laquelle il est lié occupe une chambre qu'il préfère à la chambre qui lui a été attribuée. 
 
-#### console
+#### package console
 
 La gestion du programme en mode console n'est plus placée directement dans `Main`, mais dans la classe `ConsoleController`, afin de séparer le point d'entrée de la logique interactive. `Main` contient uniquement la méthode `main`, qui lance le programme, tandis que `ConsoleController` orchestre les interactions avec l'utilisateur et la gestion de la configuration.
 
-La méthode `run` est divisée en deux phases. La première permet de configurer le groupe manuellement ou de charger une configuration depuis un fichier. La seconde lance l'affectation initiale selon la solution naïve, affiche les chambres attribuées et le nombre d'étudiants jaloux, puis permet d'effectuer des échanges de chambres.
+La méthode `run` est divisée en deux phases. La première permet de configurer le groupe manuellement ou de charger une configuration depuis un fichier. La seconde construit une affectation initiale naïve et propose un menu de quatre actions : afficher l'affectation et son coût, lancer une résolution automatique, sauvegarder la solution courante ou terminer. La résolution automatique permet de choisir l'algorithme approximatif ou optimisé ; l'algorithme approximatif demande également le nombre d'essais `k`.
 
-A COMPLETER POUR LA POSSIBILITE D'EXPORT EN FICHIER
-
-#### io
+#### package io
 
 Dans ce package, nous avons regroupé les classes responsables de la lecture des données et de leur analyse.
 
@@ -169,6 +202,14 @@ Dans ce package, nous avons regroupé les classes responsables de la lecture des
 
 `ConfigurationInput` lit un fichier texte, vérifie sa syntaxe et construit l'objet `Configuration`. Cette construction s'effectue en trois étapes : analyse des lignes, vérification de leur validité, puis création de la configuration du groupe. Nous avons utilisé les classes `Pattern` et `Matcher` pour vérifier la syntaxe des lignes du fichier et détecter les correspondances avec les expressions régulières.
 
+`AssignmentOutput` écrit la solution courante et son coût dans le fichier choisi par l'utilisateur, au format `affectation(étudiant,chambre).` suivi de `cout(coût).`. Le programme refuse d'utiliser le même fichier que celui de la configuration.
+
 Nous avons également appris à utiliser des records pour représenter simplement des données associées à une saisie, comme une relation entre deux étudiants ou les préférences d'un étudiant.
 
-A COMPLETER POUR EXPORT EN FICHIER
+### Frontend JavaFX
+
+...
+
+### Testes
+
+Pour tester les fonctionnalités du programme, nous avons implémenté des tests permettant de détecter les erreurs dans les principales classes. Ils se trouvent dans le package `testes`.
