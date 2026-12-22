@@ -92,43 +92,43 @@ public class RelationshipController {
     }
 
     /**
-     * Génère le graphe en répartissant les étudiants sur un cercle ou une ellipse selon la taille du groupe.
+     * Génère le graphe et répartit les étudiants sur une ellipse adaptée à la taille du panneau.
      */
     private void generateGraph() {
         graphPane.getChildren().clear();
         studentNodes.clear();
 
-        double studentRadius = getStudentRadius();
-
         double width = graphPane.getWidth();
         double height = graphPane.getHeight();
-        if (width <= 0 || height <= 0) {
+        int n = students.size();
+
+        if (width <= 0 || height <= 0 || n == 0) {
             return;
         }
-        double centerX = width/2;
 
-        double centerY = height/2;
-        double radius = Math.max(0, Math.min(width, height) / 2 - studentRadius - 20);
+        double studentRadius = getStudentRadius();
 
-        int n = this.students.size();
+        double centerX = width / 2;
+        double centerY = height / 2;
 
-        double radiusX = radius;
-        double radiusY = radius;
+        double radiusX = Math.max(0, width / 2 - studentRadius - 40);
+        double radiusY = Math.max(0, height / 2 - studentRadius - 30);
 
-        if (n >= 14) {
-            double stretch = 1.0 + (n - 13) / 13.0;
-            radiusX = Math.min(radius * stretch, width / 2 - studentRadius - 20);
-        }
+        double stretch = Math.max(0, Math.min(1, (n - 7) / 19.0));
+        double radius = Math.min(radiusX, radiusY);
+
+        radiusX = radius + (radiusX - radius) * stretch;
+        radiusY = radius;
 
         double[] angles = calculerAngles(radiusX, radiusY, n);
 
-        for (int i=0; i<n; i++){
+        for (int i = 0; i < n; i++) {
 
             double teta = angles[i];
             double x = centerX + radiusX * Math.cos(teta);
             double y = centerY + radiusY * Math.sin(teta);
 
-            if (n==1) {
+            if (n == 1) {
                 x = centerX;
                 y = centerY;
             }
@@ -142,21 +142,27 @@ public class RelationshipController {
 
             graphPane.getChildren().add(node);
         }
+
         for (Relation relation : MainApp.config.getRelations()) {
             drawRelation(relation);
         }
     }
 
     /**
-     * Détermine le rayon des nœuds en fonction du nombre d'étudiants.
+     * Calcule le rayon des nœuds selon la taille du graphe et le nombre d'étudiants.
      *
-     * @return rayon d'un nœud en pixels
+     * @return rayon de référence d'un nœud en pixels
      */
     private double getStudentRadius() {
         int n = students.size();
-        if (n >= 20) { return 15; }
-        if (n >= 14) { return 18; }
-        return 20;
+
+        double width = graphPane.getWidth();
+        double height = graphPane.getHeight();
+        double size = Math.min(width, height);
+
+        double radius = size / (Math.sqrt(Math.max(8, n)) * 4);
+
+        return Math.max(10, Math.min(30, radius));
     }
 
     /**

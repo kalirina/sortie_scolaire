@@ -35,10 +35,10 @@ public class PreferenceRow extends HBox{
     private final StudentNode studentNode;
     private final boolean editable;
 
-    private static final double ROOM_SIZE = 50;
-    private static final double STUDENT_RADIUS = 20;
+    private static final double ROOM_SIZE = 90;
+    private static final double STUDENT_RADIUS = 28;
     private static final double STUDENT_CELL_WIDTH = 80;
-    private static final double ROW_HEIGHT = 65;
+    private static final double ROW_HEIGHT = 105;
 
     private int dragFrom = -1;
     private int dragTo = -1;

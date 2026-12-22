@@ -1,32 +1,43 @@
 .room-node {
     -fx-cursor: hand;
-    -room-color: #1497A5;
+    -blanket-color: #388BC2;
+    -pillow-color: #D9AD45;
 }
 
-.room-shape {
-    -fx-fill: -room-color;
-    -fx-stroke: derive(-room-color, -25%);
-    -fx-stroke-width: 1;
-    -fx-stroke-type: inside;
-    -fx-arc-width: 10;
-    -fx-arc-height: 10;
+.room-blanket-top {
+    -fx-fill: -blanket-color;
+}
+
+.room-blanket-side {
+    -fx-fill: derive(-blanket-color, -25%);
+}
+
+.room-pillow-top {
+    -fx-fill: -pillow-color;
+}
+
+.room-pillow-side {
+    -fx-fill: derive(-pillow-color, -25%);
 }
 
 .room-label {
-    -fx-font-size: 14px;
+    -fx-font-size: 22px;
     -fx-font-weight: bold;
-    -fx-text-fill: white;
+    -fx-text-fill: #63564A;
+    -fx-alignment: center;
+}
+
+.room-outline {
+    -fx-fill: transparent;
+    -fx-stroke: transparent;
+    -fx-stroke-width: 4px;
+    -fx-stroke-line-join: round;
+}
+
+.room-node:assigned .room-outline {
+    -fx-stroke: #E17F23;
 }
 
 .room-node:hover .room-shape {
-    -fx-fill: derive(-room-color, 30%);
-}
-
-.room-node:pressed {
-    -fx-scale-x: 0.90;
-    -fx-scale-y: 0.90;
-}
-
-.room-node:assigned {
-    -room-color: #E17F23;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 12, 0.2, 0, 0);
 }
