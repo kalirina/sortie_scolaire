@@ -44,7 +44,7 @@ public class RelationshipController {
      */
     @FXML
     private void handleBack() throws IOException {
-        MainApp.switchScene("/ressources/fxml/home.fxml");
+        MainApp.switchScene("/ressources/fxml/personalization.fxml");
     }
 
     /**

@@ -6,14 +6,14 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.StrokeLineJoin;
 
 /**
- * Reperésente la forme vectorielle d'une chambre.
+ * Représente la forme vectorielle d'une chambre.
  */
 public class RoomShape extends Group {
 
     /**
-     * Construct la représentation graphique d'une chambre.
+     * Construit la représentation graphique d'une chambre.
      */
-    public RoomShape(){
+    public RoomShape() {
         this.getStyleClass().add("room-shape");
         createArchitecture();
         createBed();

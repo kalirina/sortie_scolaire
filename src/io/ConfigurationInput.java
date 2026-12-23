@@ -28,6 +28,8 @@ public class ConfigurationInput {
 			"^\\s*deteste\\s*\\(\\s*([A-Za-z0-9]+)\\s*,\\s*([A-Za-z0-9]+)\\s*\\)\\s*\\.\\s*$");
 	private static final Pattern PREFERENCES_PATTERN = Pattern.compile(
 			"^\\s*preferences\\s*\\((.*?)\\)\\s*\\.\\s*$");
+	private static final Pattern ASSIGNMENT_PATTERN = Pattern.compile(
+			"^\\s*affectation\\s*\\(\\s*([A-Za-z0-9]+)\\s*,\\s*([A-Za-z0-9]+)\\s*\\)\\s*\\.\\s*$");
 
 	/**
 	 * Lit le fichier et construit la configuration du groupe.
@@ -70,6 +72,15 @@ public class ConfigurationInput {
 			if (parsePreferenceLine(line, lineNumber, section, people, preferences)) {
 				section = 3;
 				continue;
+			}
+
+			if (parsePreferenceLine(line, lineNumber, section, people, preferences)) {
+				section = 3;
+				continue;
+			}
+
+			if (ASSIGNMENT_PATTERN.matcher(line).matches()) {
+				throw error(lineNumber, "ce fichier contient une affectation enregistrée. Seuls les fichiers de configuration du groupe peuvent être importés", line);
 			}
 
 			throw error(lineNumber, "syntaxe invalide (mot-clé, parenthèses ou point final manquant)", line);

@@ -7,7 +7,7 @@ import java.util.List;
  */
 public class Student {
 	private final int id;
-	private final String name;
+	private String name;
 	private List<Integer> preferences;
 	
 	/**
@@ -36,6 +36,12 @@ public class Student {
 	 * @return le nom de l'étudiant
 	 */
 	public String getName() { return name; }
+
+	/**
+	 * Modifie le nom de l'étudiant.
+	 * @param name nouveau nom
+	 */
+	void setName(String name) {this.name = name;}
 
 	/**
 	 * Retourne une copie des préférences de l'étudiant.

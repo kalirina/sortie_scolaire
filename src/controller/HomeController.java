@@ -17,7 +17,17 @@ public class HomeController {
     private Label lblError;
 
     /**
-     * Vérifie le nombre d'étudiants, initialise la configuration et ouvre la vue des relations.
+     * Affiche le nombre actuel d'étudiants lors du retour sur la page.
+     */
+    @FXML
+    private void initialize() {
+        if (MainApp.config.getNumberStudents() > 0) {
+            fieldN.setText(String.valueOf(MainApp.config.getNumberStudents()));
+        }
+    }
+
+    /**
+     * Vérifie le nombre d'étudiants, initialise la configuration et ouvre la personnalisation du groupe.
      *
      * @throws IOException si le chargement de la vue échoue
      */
@@ -34,10 +44,12 @@ public class HomeController {
             lblError.setText("Le nombre doit être entre 1 et 26");
             return;
         }
-        MainApp.config.demarrer(n);
-        MainApp.sourceFile = null;
+        if (MainApp.config.getNumberStudents() != n) {
+            MainApp.config.demarrer(n);
+            MainApp.sourceFile = null;
+        }
 
-        MainApp.switchScene("/ressources/fxml/relationship.fxml");
+        MainApp.switchScene("/ressources/fxml/personalization.fxml");
     }
 
     /**

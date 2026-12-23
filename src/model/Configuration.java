@@ -153,6 +153,29 @@ public class Configuration {
 	}
 
 	/**
+	 * Modifie les noms sans changer les identifiants, les relations ni les préférences.
+	 * @param studentNames nouveaux noms des étudiants
+	 * @param roomNames nouveaux noms des chambres
+	 * @return true si les noms ont été modifiés
+	 */
+	public boolean rename(List<String> studentNames, List<String> roomNames) {
+		if (studentNames == null || roomNames == null || studentNames.size() != students.size() || roomNames.size() != rooms.size()) {
+			return false;
+		}
+
+		if (!validNames(studentNames) || !validNames(roomNames)) {
+			return false;
+		}
+
+		for (int id = 0; id < studentNames.size(); id++) {
+			students.get(id).setName(studentNames.get(id));
+			rooms.put(id + 1, roomNames.get(id));
+		}
+
+		return true;
+	}
+
+	/**
 	 * Vérifie que la relation existe entre deux étudiants différents.
 	 *
 	 * @param firstStudentId l'identifiant du premier étudiant

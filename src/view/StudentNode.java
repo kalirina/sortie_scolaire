@@ -23,6 +23,8 @@ public class StudentNode extends StackPane {
     private final Student student;
     private static final PseudoClass SELECTED = PseudoClass.getPseudoClass("selected");
     private static final PseudoClass JEALOUS = PseudoClass.getPseudoClass("jealous");
+    private final Label label;
+    private final Tooltip tooltip;
 
     /**
      * Crée une représentation graphique d'un étudiant.
@@ -40,7 +42,7 @@ public class StudentNode extends StackPane {
         shape.setContent("M0.5 40.5L1 38.5L2 36.5L4 34.5L7 32L12 28.5L15 26.5L25 22.5L28.5 21L30.5 20L31 18.5L31.5 16L32.5 12.5L34 9L36.5 6L39 3.5L42 2L45 1L48.5 0.5H52L54 1L57 2L59.5 3.5L62 5.5L64 8.5L66 12.5L67.5 18.5L68 20L69 21L70.5 21.5L74 23L78 24.5L82.5 26.5L86.5 28.5L89 30L90.5 31L93 33L95.5 35.5L97.5 38.5L98 40L98.5 43V46L97.5 48.5L96.5 50.5L94.5 52.5L93 53.5L90.5 54.5L87.5 55L85 55.5H80L79.5 56L86.5 70L92.5 82.5L93.5 85L94 87.5V95L93.5 96.5L92.5 97.5L91.5 98L90 98.5L88 99H80.5L63 99.5L62 99L60.5 98L59.5 97L57.5 94.5L52.5 87L50.5 84.5L49 83L48.5 83.5L47.5 85L44.5 90L41.5 94.5L40 96.5L38.5 98L37 99L35.5 99.5L9.5 99L6.5 98L5 96.5L4.5 94.5V88.5L5 86.5L6 83.5L9 76.5L15.5 64L19 57V56H18L14 55.5H11.5L8.5 55L6.5 54L4.5 52.5L2.5 50.5L0.5 46.5V40.5Z");
         shape.getStyleClass().add("student-shape");
 
-        Label label = new Label(student.getName());
+        label = new Label(student.getName());
         label.getStyleClass().add("student-label");
         label.setAlignment(Pos.CENTER);
         label.setMinSize(85, 30);
@@ -72,7 +74,8 @@ public class StudentNode extends StackPane {
 
         studentFigure.setManaged(false);
 
-        Tooltip.install(this, new Tooltip(student.getName()));
+        tooltip = new Tooltip(student.getName());
+        Tooltip.install(this, tooltip);
 
         this.getChildren().add(container);
     }
@@ -102,6 +105,16 @@ public class StudentNode extends StackPane {
      */
     public void setJealous(boolean jealous) {
         pseudoClassStateChanged(JEALOUS, jealous);
+    }
+
+    /**
+     * Actualise le nom affiché sans modifier l'étudiant associé.
+     * @param name nom à afficher
+     */
+    public void setDisplayedName(String name) {
+        label.setText(name);
+        tooltip.setText(name);
+        adjustFontSize(label, 72, 40);
     }
 
     /**

@@ -25,6 +25,8 @@ public class RoomNode extends StackPane {
             "#9275BD", "#D98BA8", "#399E9B", "#D98A52",
             "#697CC4", "#8D9E52", "#B8759D", "#648FAD"
     };
+    private final Label label;
+    private final Tooltip tooltip;
 
     /**
      * Crée une représentation graphique d'une chambre.
@@ -33,15 +35,14 @@ public class RoomNode extends StackPane {
      * @param roomName nom de la chambre
      * @param size taille de la chambre en pixels
      */
-    public RoomNode(int roomId, String roomName, double size){
+    public RoomNode(int roomId, String roomName, double size) {
         this.roomId = roomId;
         this.getStyleClass().add("room-node");
         applyRoomColors();
 
         RoomShape shape = new RoomShape();
-        shape.getStyleClass().add("room-shape");
 
-        Label label = new Label(roomName);
+        label = new Label(roomName);
         label.getStyleClass().add("room-label");
         label.setAlignment(Pos.CENTER);
         label.setPrefSize(80, 28);
@@ -53,7 +54,8 @@ public class RoomNode extends StackPane {
 
         adjustFontSize(label);
 
-        Tooltip.install(this, new Tooltip(roomName));
+        tooltip = new Tooltip(roomName);
+        Tooltip.install(this, tooltip);
 
         Group room = new Group(shape, label);
 
@@ -82,7 +84,7 @@ public class RoomNode extends StackPane {
      *
      * @return identifiant de la chambre
      */
-    public int getRoomId(){
+    public int getRoomId() {
         return roomId;
     }
 
@@ -93,6 +95,17 @@ public class RoomNode extends StackPane {
      */
     public void setAssigned(boolean assigned) {
         pseudoClassStateChanged(ASSIGNED, assigned);
+    }
+
+    /**
+     * Actualise le nom affiché de la chambre.
+     *
+     * @param name nom à afficher
+     */
+    public void setDisplayedName(String name) {
+        label.setText(name);
+        tooltip.setText(name);
+        adjustFontSize(label);
     }
 
     /**

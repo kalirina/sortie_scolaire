@@ -27,6 +27,8 @@ public class DemarrageController {
 	 */
 	@FXML
 	private void handleStart() throws IOException {
+		MainApp.config = new Configuration();
+		MainApp.sourceFile = null;
 		MainApp.switchScene("/ressources/fxml/home.fxml");
 	}
 

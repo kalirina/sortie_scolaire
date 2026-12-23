@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane stylesheets="@../css/personalization.css" prefHeight="750.0" prefWidth="1100.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.PersonalizationController">
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="20.0" prefHeight="100.0" minHeight="100.0" styleClass="page-header">
+            <VBox spacing="8.0" HBox.hgrow="ALWAYS">
+                <Label text="Personnalisation du groupe" styleClass="page-title"/>
+                <Label text="Modifiez les noms ou conservez les noms proposés." styleClass="page-instruction"/>
+            </VBox>
+            <Button text="Rétablir les noms par défaut" onAction="#handleReset" styleClass="secondary-button"/>
+        </HBox>
+    </top>
+    <center>
+        <VBox>
+            <HBox alignment="CENTER_LEFT" spacing="40.0" styleClass="personalization-header">
+                <Label text="Étudiants" maxWidth="Infinity" HBox.hgrow="ALWAYS" styleClass="column-title"/>
+                <Label text="Chambres" maxWidth="Infinity" HBox.hgrow="ALWAYS" styleClass="column-title"/>
+            </HBox>
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="ALWAYS" VBox.vgrow="ALWAYS">
+                <content>
+                    <HBox alignment="TOP_CENTER" spacing="40.0" styleClass="personalization-content">
+                        <VBox fx:id="studentsContainer" spacing="10.0" HBox.hgrow="ALWAYS"/>
+                        <VBox fx:id="roomsContainer" spacing="10.0" HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                </content>
+            </ScrollPane>
+        </VBox>
+    </center>
+    <bottom>
+        <VBox spacing="8.0" styleClass="page-footer">
+            <Label fx:id="lblError" wrapText="true" styleClass="personalization-error"/>
+            <HBox alignment="CENTER_LEFT" spacing="15.0">
+                <Button text="Retour" onAction="#handleBack" prefHeight="35.0" prefWidth="100.0" styleClass="secondary-button"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Configurer les relations" onAction="#handleConfirm" prefHeight="35.0" styleClass="primary-button"/>
+            </HBox>
+        </VBox>
+    </bottom>
+</BorderPane>
