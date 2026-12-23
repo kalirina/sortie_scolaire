@@ -10,36 +10,66 @@ import javafx.stage.Stage;
 
 import model.Configuration;
 
+/**
+ * Représente le point d'entrée de l'application graphique et gère la navigation entre les écrans.
+ */
 public class MainApp extends Application {
-	
+
 	public static Configuration config = new Configuration();
 	private static Stage primaryStage;
-	
+
+	/**
+	 * Initialise et affiche la fenêtre principale de l'application.
+	 *
+	 * @param stage fenêtre principale fournie par JavaFX
+	 */
 	@Override
 	public void start(Stage stage) {
-	    try {
-	        primaryStage = stage;
-	        stage.setTitle("Sortie scolaire - Répartitition des chambres");
-	        System.out.println("1 - avant switchScene");
-	        switchScene("/ressources/fxml/demarrage.fxml");
-	        System.out.println("2 - apres switchScene, avant show");
-	        stage.show();
-	        System.out.println("3 - apres show, width=" + stage.getWidth() + " height=" + stage.getHeight());
-	        stage.centerOnScreen();
-	        stage.toFront();
-	    } catch (Exception e) {
-	        System.out.println("ERREUR: " + e);
-	        e.printStackTrace();
-	    }
+		try {
+			primaryStage = stage;
+
+			primaryStage.setTitle("Sortie scolaire - Répartition des chambres");
+			primaryStage.setWidth(1100);
+			primaryStage.setHeight(750);
+			primaryStage.setMinWidth(800);
+			primaryStage.setMinHeight(600);
+			primaryStage.setResizable(true);
+
+			switchScene("/ressources/fxml/demarrage.fxml");
+
+			primaryStage.show();
+			primaryStage.centerOnScreen();
+			primaryStage.toFront();
+		} catch (Exception e) {
+			System.err.println("Erreur lors du démarrage de l'application : " + e.getMessage());
+			e.printStackTrace();
+		}
 	}
-	
+
+	/**
+	 * Change l'écran affiché sans modifier les dimensions de la fenêtre.
+	 *
+	 * @param fxmlPath chemin du fichier FXML à charger
+	 * @throws IOException si le chargement du fichier échoue
+	 */
 	public static void switchScene(String fxmlPath) throws IOException {
 		Parent root = FXMLLoader.load(MainApp.class.getResource(fxmlPath));
-        primaryStage.setScene(new Scene(root));
+
+		if (primaryStage.getScene() == null) {
+			Scene scene = new Scene(root);
+			scene.getStylesheets().add(MainApp.class.getResource("/ressources/css/application.css").toExternalForm());
+			primaryStage.setScene(scene);
+		} else {
+			primaryStage.getScene().setRoot(root);
+		}
 	}
-	
+
+	/**
+	 * Lance l'application graphique.
+	 *
+	 * @param args arguments de la ligne de commande
+	 */
 	public static void main(String[] args) {
 		launch(args);
 	}
-
 }

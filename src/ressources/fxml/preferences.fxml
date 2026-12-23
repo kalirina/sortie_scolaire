@@ -8,54 +8,42 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
 
-<BorderPane maxHeight="-Infinity" stylesheets="@../css/preferences.css" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="800.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.PreferencesController">
+<BorderPane stylesheets="@../css/preferences.css" prefHeight="750.0" prefWidth="1100.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.PreferencesController">
    <top>
-      <VBox alignment="CENTER" prefWidth="100.0" spacing="10.0" styleClass="page-header" BorderPane.alignment="CENTER">
-         <children>
-            <Label styleClass="page-title" text="Configuration des préférences" wrapText="true">
-               <font>
-                  <Font name="System Bold" size="24.0" />
-               </font>
-            </Label>
-            <Label styleClass="page-instruction" text="Glissez-déposez les chambres pour définir l'ordre de préférence." wrapText="true">
-               <font>
-                  <Font size="14.0" />
-               </font>
-            </Label>
-            <Label styleClass="page-instruction" text="Appuyez sur Échap (Esc) pour annuler le déplacement en cours." wrapText="true">
-               <font>
-                  <Font size="14.0" />
-               </font>
-            </Label>
-         </children>
+      <HBox alignment="CENTER_LEFT" spacing="20.0" prefHeight="100.0" minHeight="100.0" styleClass="page-header">
          <padding>
-            <Insets bottom="15.0" left="20.0" right="20.0" top="25.0" />
+            <Insets top="20.0" right="24.0" bottom="20.0" left="24.0"/>
          </padding>
-      </VBox>
+         <VBox alignment="CENTER_LEFT" spacing="8.0" HBox.hgrow="ALWAYS">
+            <Label styleClass="page-title" text="Préférences des étudiants"/>
+            <Label styleClass="page-instruction" text="Glissez-déposez les chambres par ordre de préférence." wrapText="true"/>
+         </VBox>
+         <HBox alignment="CENTER" spacing="10.0" prefHeight="56.0" styleClass="keyboard-hint">
+            <Label text="Esc" styleClass="keyboard-key"/>
+            <Label text="Annuler le déplacement" styleClass="keyboard-description"/>
+         </HBox>
+      </HBox>
    </top>
    <center>
       <ScrollPane fx:id="roomsScrollPane" fitToWidth="true" hbarPolicy="AS_NEEDED" vbarPolicy="AS_NEEDED">
          <content>
             <VBox fx:id="preferencesContainer" spacing="0.0">
                <padding>
-                  <Insets bottom="0.0" left="0" right="20.0" top="0.0" />
+                  <Insets top="0.0" right="20.0" bottom="0.0" left="0.0"/>
                </padding>
             </VBox>
          </content>
       </ScrollPane>
    </center>
    <bottom>
-      <HBox alignment="CENTER" prefHeight="100.0" spacing="15.0" styleClass="page-footer" BorderPane.alignment="CENTER">
+      <HBox alignment="CENTER_LEFT" spacing="15.0" prefHeight="75.0" minHeight="75.0" styleClass="page-footer">
          <padding>
-            <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+            <Insets top="20.0" right="24.0" bottom="20.0" left="24.0"/>
          </padding>
-         <children>
-            <Button fx:id="backButton" mnemonicParsing="false" onAction="#handleBack" prefHeight="35.0" prefWidth="100.0" styleClass="secondary-button" text="Retour" />
-            <Region HBox.hgrow="ALWAYS" />
-            <Button fx:id="confirmButton" mnemonicParsing="false" onAction="#handleConfirm" prefHeight="35.0" prefWidth="100.0" styleClass="primary-button" text="Valider" />
-         </children>
+         <Button fx:id="backButton" mnemonicParsing="false" onAction="#handleBack" prefHeight="35.0" prefWidth="100.0" styleClass="secondary-button" text="Retour"/>
+         <Region HBox.hgrow="ALWAYS"/>
+         <Button fx:id="confirmButton" mnemonicParsing="false" onAction="#handleConfirm" prefHeight="35.0" styleClass="primary-button" text="Répartir les chambres"/>
       </HBox>
    </bottom>
 </BorderPane>

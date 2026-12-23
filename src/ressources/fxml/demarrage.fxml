@@ -8,9 +8,11 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import view.AnimatedBackground?>
 
-<StackPane prefHeight="600.0" prefWidth="800.0" styleClass="start-page" stylesheets="@../css/demarrage.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.DemarrageController">
+<StackPane prefHeight="750.0" prefWidth="1100.0" styleClass="start-page, animated-page" stylesheets="@../css/demarrage.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.DemarrageController">
     <children>
+        <AnimatedBackground/>
         <BorderPane>
             <center>
                 <VBox alignment="CENTER" prefHeight="400" prefWidth="600" spacing="20.0" BorderPane.alignment="CENTER">
@@ -26,7 +28,7 @@
                         <Button fx:id="exitButton" mnemonicParsing="false" onAction="#handleExit" styleClass="exit-button" text="Quitter"/>
                     </children>
                     <padding>
-                        <Insets bottom="30.0" left="30.0" right="30.0" top="30.0"/>
+                        <Insets top="20.0" right="24.0" bottom="20.0" left="24.0"/>
                     </padding>
                 </HBox>
             </bottom>

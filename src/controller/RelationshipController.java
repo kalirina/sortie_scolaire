@@ -75,7 +75,7 @@ public class RelationshipController {
      *
      * @param relation relation à représenter
      */
-    private void drawRelation(Relation relation){
+    private void drawRelation(Relation relation) {
         StudentNode first = studentNodes.get(relation.getFirstStudentId());
         StudentNode second = studentNodes.get(relation.getSecondStudentId());
 
@@ -85,9 +85,12 @@ public class RelationshipController {
         double endX = second.getLayoutX() + radius;
         double endY = second.getLayoutY() + radius;
 
-        RelationEdge edge = new RelationEdge(relation, startX, startY, endX, endY);
+        int difference = Math.abs(relation.getFirstStudentId() - relation.getSecondStudentId());
+        int circularDistance = Math.min(difference, students.size() - difference);
 
-        edge.setOnMouseClicked(event->removeRelation(edge));
+        RelationEdge edge = new RelationEdge(relation, startX, startY, endX, endY, graphPane.getWidth() / 2, graphPane.getHeight() / 2, circularDistance);
+
+        edge.setOnMouseClicked(event -> removeRelation(edge));
         graphPane.getChildren().add(0, edge);
     }
 

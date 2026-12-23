@@ -44,6 +44,14 @@
     -fx-opacity: 1;
 }
 
+.student-outline {
+    -fx-fill: transparent;
+    -fx-stroke: white;
+    -fx-stroke-width: 4px;
+    -fx-stroke-type: outside;
+    -fx-stroke-line-join: round;
+}
+
 .student-a { -student-color: #B21F1F; }
 .student-b { -student-color: #1976C2; }
 .student-c { -student-color: #238029; }

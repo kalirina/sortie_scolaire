@@ -1,7 +1,8 @@
 package controller;
 
 import java.io.IOException;
-import javafx.application.Platform;
+import java.io.IOException;
+import javafx.fxml.FXML;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -41,10 +42,12 @@ public class HomeController {
     }
 
     /**
-     * Ferme l'application.
+     * Retourne à l'écran d'accueil.
+     *
+     * @throws IOException si le chargement de l'écran échoue
      */
     @FXML
-    private void handleExit() {
-        Platform.exit();
+    private void handleBack() throws IOException {
+        MainApp.switchScene("/ressources/fxml/demarrage.fxml");
     }
 }

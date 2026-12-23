@@ -54,7 +54,11 @@ public class StudentNode extends StackPane {
         adjustFontSize(label, 72, 40);
 
         SVGPath aura = createJealousAura();
-        Group studentFigure = new Group(aura, shape, label);
+        SVGPath outline = new SVGPath();
+        outline.setContent(shape.getContent());
+        outline.getStyleClass().add("student-outline");
+        outline.setMouseTransparent(true);
+        Group studentFigure = new Group(aura, outline, shape, label);
 
         double size = radius * 2;
         double scale = size / 100;
