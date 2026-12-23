@@ -16,8 +16,12 @@ import model.Configuration;
  */
 public class MainApp extends Application {
 
+	/** Configuration courante du groupe. */
 	public static Configuration config = new Configuration();
+
+	/** Chemin du fichier de configuration importé, ou null en mode manuel. */
 	public static Path sourceFile;
+
 	private static Stage primaryStage;
 
 	/**

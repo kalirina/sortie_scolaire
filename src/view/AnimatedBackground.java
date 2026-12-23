@@ -24,6 +24,10 @@ public class AnimatedBackground extends Pane {
 
     /**
      * Représente un élément décoratif et sa position relative.
+     *
+     * @param node élément graphique
+     * @param x position horizontale relative
+     * @param y position verticale relative
      */
     private record Decoration(Node node, double x, double y) {}
 

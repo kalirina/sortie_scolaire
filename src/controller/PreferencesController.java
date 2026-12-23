@@ -75,6 +75,8 @@ public class PreferencesController {
 
     /**
      * Valide la configuration des préférences.
+     *
+     * @throws IOException si le chargement de la vue échoue
      */
     @FXML
     private void handleConfirm() throws IOException {
