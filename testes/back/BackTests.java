@@ -244,14 +244,11 @@ public class BackTests {
 
             assertCondition(score == 0, "Le score devrait être égal à 0.");
 
-            new AssignmentOutput().write(outputFile, configuration, assignment, score);
+            new AssignmentOutput().write(outputFile, configuration, assignment);
 
             List<String> lines = Files.readAllLines(outputFile);
 
-            assertCondition(lines.contains("affectation(Alice,Paris)."), "L'affectation d'Alice devrait conserver les noms d'origine.");
-            assertCondition(lines.contains("affectation(Bob42,R202)."), "L'affectation de Bob42 devrait conserver les noms d'origine.");
-            assertCondition(lines.contains("cout(0)."), "Le coût devrait être enregistré.");
-
+            assertCondition(lines.equals(List.of("personne(Alice).", "personne(Bob42).", "chambre(Paris).", "chambre(R202).", "deteste(Alice,Bob42).", "preferences(Alice,Paris,R202).", "preferences(Bob42,R202,Paris).", "affectation(Alice,Paris).", "affectation(Bob42,R202).")), "Le fichier de sortie doit respecter le format demandé.");
             System.out.println("RÉUSSI : les noms d'origine sont conservés lors de l'importation et de l'enregistrement.");
         } finally {
             Files.deleteIfExists(inputFile);

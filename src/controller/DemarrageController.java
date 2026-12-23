@@ -2,6 +2,7 @@ package controller;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 
 import javafx.fxml.FXML;
 import javafx.application.Platform;
@@ -55,12 +56,14 @@ public class DemarrageController {
 			return;
 		}
 		Configuration previousConfiguration = MainApp.config;
+		Path previousSourceFile = MainApp.sourceFile;
 		MainApp.config = configuration;
-
-		try{
+		MainApp.sourceFile = file.toPath().toAbsolutePath().normalize();
+		try {
 			MainApp.switchScene("/ressources/fxml/assignment.fxml");
-		} catch (IOException exception){
+		} catch (IOException exception) {
 			MainApp.config = previousConfiguration;
+			MainApp.sourceFile = previousSourceFile;
 			showError("Erreur de changement", exception.getMessage());
 		}
 	}

@@ -1,6 +1,7 @@
 package controller;
 
 import java.io.IOException;
+import java.nio.file.Path;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -16,6 +17,7 @@ import model.Configuration;
 public class MainApp extends Application {
 
 	public static Configuration config = new Configuration();
+	public static Path sourceFile;
 	private static Stage primaryStage;
 
 	/**

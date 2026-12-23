@@ -1,8 +1,7 @@
 package controller;
 
 import java.io.IOException;
-import java.io.IOException;
-import javafx.fxml.FXML;
+
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -35,8 +34,8 @@ public class HomeController {
             lblError.setText("Le nombre doit être entre 1 et 26");
             return;
         }
-
         MainApp.config.demarrer(n);
+        MainApp.sourceFile = null;
 
         MainApp.switchScene("/ressources/fxml/relationship.fxml");
     }

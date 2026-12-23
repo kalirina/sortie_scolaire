@@ -21,6 +21,8 @@ import java.io.IOException;
 import java.io.File;
 import java.util.Set;
 import java.util.Map;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 /**
  * Contrôleur de l'interface de répartition des chambres.
@@ -173,7 +175,7 @@ public class AssignmentController {
     }
 
     /**
-     * Enregistre l'affectation actuelle dans un fichier choisi par l'utilisateur.
+     * Enregistre la configuration et l'affectation actuelle sans écraser le fichier source.
      */
     @FXML
     private void handleSave() {
@@ -188,9 +190,15 @@ public class AssignmentController {
             return;
         }
 
+        Path outputPath = file.toPath().toAbsolutePath().normalize();
+
         try {
-            int score = scoreCalculator.calculateScore(MainApp.config, assignment);
-            assignmentOutput.write(file.toPath(), MainApp.config, assignment, score);
+            if (MainApp.sourceFile != null && (outputPath.equals(MainApp.sourceFile) || (Files.exists(outputPath) && Files.isSameFile(outputPath, MainApp.sourceFile)))) {
+                showAlert(Alert.AlertType.ERROR, "Enregistrement impossible", "Le fichier de destination doit être différent du fichier source.");
+                return;
+            }
+
+            assignmentOutput.write(outputPath, MainApp.config, assignment);
             showAlert(Alert.AlertType.INFORMATION, "Enregistrement réussi", "La solution a été enregistrée avec succès.");
         } catch (IOException exception) {
             showAlert(Alert.AlertType.ERROR, "Erreur d'enregistrement", exception.getMessage());

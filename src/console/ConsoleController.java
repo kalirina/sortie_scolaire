@@ -270,8 +270,7 @@ public class ConsoleController {
 				return;
 			}
 
-			int score = scoreCalculator.calculateScore(configuration, assignment);
-			new AssignmentOutput().write(outputPath, configuration, assignment, score);
+			new AssignmentOutput().write(outputPath, configuration, assignment);
 			System.out.println("Solution enregistrée dans " + outputPath + ".");
 		} catch (IOException exception) {
 			System.out.println("Impossible d’enregistrer la solution : " + exception.getMessage());
