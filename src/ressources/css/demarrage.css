@@ -11,3 +11,7 @@
 .exit-button {
     -fx-cursor: hand;
 }
+
+.animated-background {
+    -fx-background-color: #F5F2ED;
+}

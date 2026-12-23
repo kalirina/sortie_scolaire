@@ -21,6 +21,8 @@ import java.io.IOException;
 import java.io.File;
 import java.util.Set;
 import java.util.Map;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 /**
  * Contrôleur de l'interface de répartition des chambres.
@@ -68,10 +70,8 @@ public class AssignmentController {
     private void generateAssignment() {
         preferencesContainer.getChildren().clear();
 
-        int n = MainApp.config.getNumberStudents();
-
         for (Student student : MainApp.config.getStudents()) {
-            PreferenceRow row = new PreferenceRow(student, n, false);
+            PreferenceRow row = new PreferenceRow(student, MainApp.config, false);
             row.setOnRoomClick(roomId -> handleRoomClick(student.getId(), roomId));
             preferencesContainer.getChildren().add(row);
         }
@@ -100,12 +100,12 @@ public class AssignmentController {
      * @param studentId identifiant de l'étudiant
      * @param roomId identifiant de la chambre sélectionnée
      */
-    private void handleRoomClick(char studentId, int roomId) {
+    private void handleRoomClick(int studentId, int roomId) {
         if (assignment.roomOf(studentId) == roomId) {
             return;
         }
 
-        for (Map.Entry<Character, Integer> entry : assignment.getAssignments().entrySet()) {
+        for (Map.Entry<Integer, Integer> entry : assignment.getAssignments().entrySet()) {
             if (entry.getValue() == roomId) {
                 assignment.swap(studentId, entry.getKey());
                 updateAssignment();
@@ -115,13 +115,17 @@ public class AssignmentController {
     }
 
     /**
-     * Revient à l'interface de configuration des préférences.
+     * Retourne aux préférences ou à l'accueil si le groupe dépasse la limite de configuration graphique.
      *
      * @throws IOException si le chargement de la vue échoue
      */
     @FXML
     private void handleBack() throws IOException {
-        MainApp.switchScene("/ressources/fxml/preferences.fxml");
+        if (MainApp.config.getNumberStudents() > 26) {
+            MainApp.switchScene("/ressources/fxml/demarrage.fxml");
+        } else {
+            MainApp.switchScene("/ressources/fxml/preferences.fxml");
+        }
     }
 
     /**
@@ -175,7 +179,7 @@ public class AssignmentController {
     }
 
     /**
-     * Enregistre l'affectation actuelle dans un fichier choisi par l'utilisateur.
+     * Enregistre la configuration et l'affectation actuelle sans écraser le fichier source.
      */
     @FXML
     private void handleSave() {
@@ -190,9 +194,15 @@ public class AssignmentController {
             return;
         }
 
+        Path outputPath = file.toPath().toAbsolutePath().normalize();
+
         try {
-            int score = scoreCalculator.calculateScore(MainApp.config, assignment);
-            assignmentOutput.write(file.toPath(), assignment, score);
+            if (MainApp.sourceFile != null && (outputPath.equals(MainApp.sourceFile) || (Files.exists(outputPath) && Files.isSameFile(outputPath, MainApp.sourceFile)))) {
+                showAlert(Alert.AlertType.ERROR, "Enregistrement impossible", "Le fichier de destination doit être différent du fichier source.");
+                return;
+            }
+
+            assignmentOutput.write(outputPath, MainApp.config, assignment);
             showAlert(Alert.AlertType.INFORMATION, "Enregistrement réussi", "La solution a été enregistrée avec succès.");
         } catch (IOException exception) {
             showAlert(Alert.AlertType.ERROR, "Erreur d'enregistrement", exception.getMessage());

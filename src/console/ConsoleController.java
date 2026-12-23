@@ -7,6 +7,7 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.Scanner;
+import java.util.List;
 
 import io.AssignmentOutput;
 import io.ConfigurationInput;
@@ -57,13 +58,18 @@ public class ConsoleController {
 				return;
 			}
 			System.out.println("La configuration a été chargée depuis le fichier " + args[0] + ".");
-		} else {
-			configurationMenu(scanner, configuration, parser);
+		} else if (!configurationMenu(scanner, configuration, parser)) {
+			scanner.close();
+			return;
 		}
 
 		RoomAssignment assignment = new AssignmentService().solveNaive(configuration);
 		ScoreCalculator scoreCalculator = new ScoreCalculator();
-		assignmentMenu(scanner, configuration, assignment, scoreCalculator, parser, configurationPath);
+		if (configurationPath == null) {
+			manualAssignmentMenu(scanner, configuration, assignment, scoreCalculator, parser);
+		} else {
+			assignmentMenu(scanner, configuration, assignment, scoreCalculator, parser, configurationPath);
+		}
 		scanner.close();
 	}
 
@@ -73,65 +79,139 @@ public class ConsoleController {
 	 * @param scanner lecteur des saisies de l'utilisateur
 	 * @param configuration configuration du groupe à renseigner
 	 * @param parser analyseur des saisies de l'utilisateur
+	 * @return true si la configuration a été terminée
 	 */
-	private void configurationMenu(Scanner scanner, Configuration configuration, ConfigurationParser parser) {
+	private boolean configurationMenu(Scanner scanner, Configuration configuration, ConfigurationParser parser) {
 		// Initialise le programme avec le nombre total d'étudiants.
 		while (true) {
 			System.out.println("Veuillez saisir le nombre total d’étudiants :");
+			if (!scanner.hasNextLine()) {
+				return false;
+			}
 			var groupSize = parser.parseGroupSize(scanner.nextLine());
 			if (groupSize.isPresent() && configuration.demarrer(groupSize.get())) {
 				break;
 			}
+			System.out.println("Veuillez entrer un entier strictement positif.");
 		}
 
-		System.out.println("Voici les identifiants de vos étudiants :");
-		System.out.println(configuration.getStudentIds());
+		System.out.println("Voici les noms de vos étudiants :");
+		System.out.println(configuration.getStudents().stream().map(Student::getName).toList());
 
 		// Configure le groupe à l'aide du menu.
-		boolean configuring = true;
-		while (configuring) {
+		while (true) {
 			System.out.println("\nVeuillez choisir une action :");
 			System.out.println("1 - Ajouter une relation entre deux étudiants");
 			System.out.println("2 - Saisir les préférences d’un étudiant");
 			System.out.println("3 - Terminer la configuration du groupe\n");
 
+			if (!scanner.hasNextLine()) {
+				return false;
+			}
 			switch (scanner.nextLine().trim()) {
 				case "1" -> {
-					System.out.println("\nRelations actuelles : " + configuration.getRelations());
-					System.out.println("Veuillez saisir les identifiants de deux étudiants (ex. : A B) :");
+					System.out.println("\nRelations actuelles : " + configuration.getRelations().stream().map(relation -> "(" + configuration.getStudent(relation.getFirstStudentId()).getName() + ", " + configuration.getStudent(relation.getSecondStudentId()).getName() + ")").toList());
+					System.out.println("Veuillez saisir les noms de deux étudiants (ex. : Alice Bob) :");
+					if (!scanner.hasNextLine()) {
+						return false;
+					}
 					String line = scanner.nextLine();
 					boolean added = false;
 					var pair = parser.parseStudentPair(line);
 					if (pair.isPresent()) {
 						var studentPair = pair.get();
-						added = configuration.newRelation(
-								studentPair.firstStudentId(), studentPair.secondStudentId());
+						Student firstStudent = configuration.getStudentByName(studentPair.firstStudentName());
+						Student secondStudent = configuration.getStudentByName(studentPair.secondStudentName());
+
+						if (firstStudent != null && secondStudent != null) {
+							added = configuration.newRelation(firstStudent.getId(), secondStudent.getId());
+						}
 					}
 					System.out.println(added ? "Relation ajoutée." : "Impossible d’ajouter cette relation. Veuillez vérifier votre saisie.");
 				}
 				case "2" -> {
-					System.out.println("\nPréférences actuelles : " + configuration.getStudents().stream()
-							.map(student -> student.getId() + " " + student.getPreferences()).toList());
-					System.out.println("Veuillez saisir l’identifiant d’un étudiant, suivi de ses préférences (ex. : A 1 2 3) :");
+					System.out.println("\nPréférences actuelles : " + configuration.getStudents().stream().map(student -> student.getName() + " " + student.getPreferences().stream().map(configuration::getRoomName).toList()).toList());
+					System.out.println("Veuillez saisir le nom d’un étudiant, suivi de ses préférences (ex. : A 1 2 3) :");
+					if (!scanner.hasNextLine()) {
+						return false;
+					}
 					String line = scanner.nextLine();
 					boolean updated = false;
 					var input = parser.parsePreferences(line);
 					if (input.isPresent()) {
 						var preferenceInput = input.get();
-						updated = configuration.setPreferences(
-								preferenceInput.studentId(), preferenceInput.preferences());
+						Student student = configuration.getStudentByName(preferenceInput.studentName());
+
+						if (student != null) {
+							List<Integer> roomIds = preferenceInput.preferences().stream().map(configuration::getRoomId).toList();
+							updated = configuration.setPreferences(student.getId(), roomIds);
+						}
 					}
 					System.out.println(updated ? "Préférences enregistrées." : "Préférences invalides. Veuillez vérifier votre saisie.");
 				}
 				case "3" -> {
 					if (configuration.readyToConstruction()) {
-						configuring = false;
-					} else {
-						System.out.println("Veuillez définir les préférences de chaque étudiant avant de terminer la configuration.");
+						return true;
 					}
+					List<String> missingNames = configuration.getStudents().stream()
+							.filter(student -> student.getPreferences().size() != configuration.getNumberStudents())
+							.map(Student::getName).toList();
+					System.out.println("Préférences manquantes : " + String.join(", ", missingNames) + ".");
 				}
 				default -> System.out.println("Votre choix n’est pas valide. Veuillez réessayer.");
 			}
+		}
+	}
+
+	/**
+	 * Permet de modifier manuellement l'affectation en mode sans fichier.
+	 *
+	 * @param scanner lecteur des saisies de l'utilisateur
+	 * @param configuration configuration du groupe
+	 * @param assignment affectation courante
+	 * @param scoreCalculator calculateur du coût
+	 * @param parser analyseur des noms saisis
+	 */
+	private void manualAssignmentMenu(Scanner scanner, Configuration configuration, RoomAssignment assignment,
+			ScoreCalculator scoreCalculator, ConfigurationParser parser) {
+		printAssignments(configuration, assignment);
+		while (true) {
+			System.out.println("\nVeuillez choisir une action :");
+			System.out.println("1 - Échanger les chambres de deux étudiants");
+			System.out.println("2 - Afficher le nombre d'étudiants jaloux");
+			System.out.println("3 - Fin\n");
+
+			if (!scanner.hasNextLine()) {
+				return;
+			}
+			switch (scanner.nextLine().trim()) {
+				case "1" -> {
+					System.out.println("Veuillez saisir les noms de deux étudiants (ex. : A B) :");
+					if (!scanner.hasNextLine()) {
+						return;
+					}
+					var pair = parser.parseStudentPair(scanner.nextLine());
+					if (pair.isPresent()) {
+						Student first = configuration.getStudentByName(pair.get().firstStudentName());
+						Student second = configuration.getStudentByName(pair.get().secondStudentName());
+						if (first != null && second != null && first.getId() != second.getId()) {
+							assignment.swap(first.getId(), second.getId());
+							System.out.println("Chambres échangées.");
+						} else {
+							System.out.println("Échange impossible : choisissez deux étudiants distincts et existants.");
+						}
+					} else {
+						System.out.println("Échange impossible : saisie invalide.");
+					}
+				}
+				case "2" -> printScore(scoreCalculator, configuration, assignment);
+				case "3" -> {
+					System.out.println("Fin du programme.");
+					return;
+				}
+				default -> System.out.println("Votre réponse est incorrecte. Veuillez choisir une option de 1 à 3.");
+			}
+			printAssignments(configuration, assignment);
 		}
 	}
 
@@ -147,13 +227,16 @@ public class ConsoleController {
 	 */
 	private void assignmentMenu(Scanner scanner, Configuration configuration, RoomAssignment assignment,
 			ScoreCalculator scoreCalculator, ConfigurationParser parser, Path configurationPath) {
-		while (scanner.hasNextLine()) {
+		while (true) {
 			System.out.println("\nVeuillez choisir une action :");
 			System.out.println("1 - Afficher l’affectation actuelle");
 			System.out.println("2 - Résolution automatique");
 			System.out.println("3 - Sauvegarder la solution actuelle");
 			System.out.println("4 - Fin\n");
 
+			if (!scanner.hasNextLine()) {
+				return;
+			}
 			switch (scanner.nextLine().trim()) {
 				case "1" -> {
 					printAssignments(configuration, assignment);
@@ -189,8 +272,11 @@ public class ConsoleController {
 	private Optional<RoomAssignment> resolveAutomatically(
 			Scanner scanner, Configuration configuration, ConfigurationParser parser) {
 		AssignmentService assignmentService = new AssignmentService();
-		while (scanner.hasNextLine()) {
+		while (true) {
 			System.out.println("Choisissez l’algorithme : 1 - approximatif, 2 - optimisé");
+			if (!scanner.hasNextLine()) {
+				return Optional.empty();
+			}
 			switch (scanner.nextLine().trim()) {
 				case "1" -> {
 					Optional<Integer> k = readPositiveInteger(
@@ -203,7 +289,6 @@ public class ConsoleController {
 				default -> System.out.println("Choix invalide. Saisissez 1 ou 2.");
 			}
 		}
-		return Optional.empty();
 	}
 
 	/**
@@ -216,15 +301,17 @@ public class ConsoleController {
 	 */
 	private Optional<Integer> readPositiveInteger(
 			Scanner scanner, ConfigurationParser parser, String prompt) {
-		while (scanner.hasNextLine()) {
+		while (true) {
 			System.out.println(prompt);
+			if (!scanner.hasNextLine()) {
+				return Optional.empty();
+			}
 			Optional<Integer> value = parser.parseGroupSize(scanner.nextLine());
 			if (value.isPresent() && value.get() > 0) {
 				return value;
 			}
 			System.out.println("Saisie invalide. Veuillez entrer un entier strictement positif.");
 		}
-		return Optional.empty();
 	}
 
 	/**
@@ -262,8 +349,7 @@ public class ConsoleController {
 				return;
 			}
 
-			int score = scoreCalculator.calculateScore(configuration, assignment);
-			new AssignmentOutput().write(outputPath, assignment, score);
+			new AssignmentOutput().write(outputPath, configuration, assignment);
 			System.out.println("Solution enregistrée dans " + outputPath + ".");
 		} catch (IOException exception) {
 			System.out.println("Impossible d’enregistrer la solution : " + exception.getMessage());
@@ -298,7 +384,7 @@ public class ConsoleController {
 	private void printAssignments(Configuration configuration, RoomAssignment assignment) {
 		System.out.println("\nAffectations actuelles :");
 		for (Student student : configuration.getStudents()) {
-			System.out.println(student.getId() + " : " + assignment.roomOf(student.getId()));
+			System.out.println(student.getName() + ":" + configuration.getRoomName(assignment.roomOf(student.getId())));
 		}
 	}
 

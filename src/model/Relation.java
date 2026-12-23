@@ -7,8 +7,8 @@ import java.util.Objects;
  */
 public class Relation {
 
-	private final char firstStudentId;
-	private final char secondStudentId;
+	private final int firstStudentId;
+	private final int secondStudentId;
 
 	/**
 	 * Crée une relation entre deux étudiants différents.
@@ -17,7 +17,7 @@ public class Relation {
 	 * @param secondStudentId identifiant du second étudiant
 	 * @throws IllegalArgumentException si les deux identifiants sont identiques
 	 */
-	public Relation(char firstStudentId, char secondStudentId) {
+	public Relation(int firstStudentId, int secondStudentId) {
 		if (firstStudentId == secondStudentId) {
 			throw new IllegalArgumentException("Un étudiant ne peut pas être lié à lui-même");
 		}
@@ -30,7 +30,7 @@ public class Relation {
 	 *
 	 * @return l'identifiant du premier étudiant
 	 */
-	public char getFirstStudentId() {
+	public int getFirstStudentId() {
 		return firstStudentId;
 	}
 
@@ -39,7 +39,7 @@ public class Relation {
 	 *
 	 * @return l'identifiant du second étudiant
 	 */
-	public char getSecondStudentId() {
+	public int getSecondStudentId() {
 		return secondStudentId;
 	}
 
@@ -50,8 +50,8 @@ public class Relation {
 	 */
 	@Override
 	public String toString() {
-		char first = (char) Math.min(firstStudentId, secondStudentId);
-		char second = (char) Math.max(firstStudentId, secondStudentId);
+		int first = Math.min(firstStudentId, secondStudentId);
+		int second = Math.max(firstStudentId, secondStudentId);
 		return "(" + first + ", " + second + ")";
 	}
 
@@ -61,7 +61,7 @@ public class Relation {
 	 * @param id l'identifiant recherché
 	 * @return {@code true} si l'étudiant fait partie de la relation
 	 */
-	public boolean contains(char id) {
+	public boolean contains(int id) {
 		return firstStudentId == id || secondStudentId == id;
 	}
 
@@ -72,7 +72,7 @@ public class Relation {
 	 * @return l'identifiant de l'autre étudiant
 	 * @throws IllegalArgumentException si l'étudiant ne fait pas partie de la relation
 	 */
-	public char getOtherStudentId(char id) {
+	public int getOtherStudentId(int id) {
 		if (firstStudentId == id) {
 			return secondStudentId;
 		}
@@ -108,9 +108,8 @@ public class Relation {
 	@Override
 	public int hashCode() {
 		// Pour éviter que l'ordre des étudiants dans la relation n'affecte le code de hachage
-		char first = (char) Math.min(firstStudentId, secondStudentId);
-		char second = (char) Math.max(firstStudentId, secondStudentId);
+		int first = Math.min(firstStudentId, secondStudentId);
+		int second = Math.max(firstStudentId, secondStudentId);
 		return Objects.hash(first, second);	
 	}
-
 }

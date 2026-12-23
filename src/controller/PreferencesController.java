@@ -45,7 +45,6 @@ public class PreferencesController {
         generatePreferences();
         configureStickyStudents();
         configureAutoScroll();
-        System.out.println("PreferencesController initialized");
     }
 
     /**
@@ -55,10 +54,9 @@ public class PreferencesController {
         preferencesContainer.getChildren().clear();
 
         List<Student> students = MainApp.config.getStudents();
-        int n = students.size();
 
         for (Student student : students) {
-            PreferenceRow row = new PreferenceRow(student,n);
+            PreferenceRow row = new PreferenceRow(student,MainApp.config);
             preferencesContainer.getChildren().add(row);
         }
     }
@@ -77,6 +75,8 @@ public class PreferencesController {
 
     /**
      * Valide la configuration des préférences.
+     *
+     * @throws IOException si le chargement de la vue échoue
      */
     @FXML
     private void handleConfirm() throws IOException {

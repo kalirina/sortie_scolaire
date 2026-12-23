@@ -1,0 +1,227 @@
+.root {
+    -app-background: #F5F2ED;
+    -app-surface: #FFFDF9;
+    -app-border: #DED7CD;
+    -app-text: #403A33;
+    -app-secondary-text: #82786D;
+
+    -fx-background: -app-background;
+    -fx-background-color: -app-background;
+    -fx-font-family: "System";
+    -fx-font-size: 14px;
+    -fx-accent: #82786D;
+    -fx-focus-color: #A99B89;
+    -fx-faint-focus-color: transparent;
+    -app-hint-background: #EAE4DC;
+}
+
+.label {
+    -fx-text-fill: -app-text;
+}
+
+/* En-têtes */
+
+.page-header {
+    -fx-background-color: -app-background;
+    -fx-padding: 12 24 12 24;
+}
+
+.page-title {
+    -fx-font-size: 26px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -app-text;
+}
+
+.page-instruction {
+    -fx-font-size: 14px;
+    -fx-text-fill: -app-secondary-text;
+}
+
+/* Pieds de page */
+
+.page-footer {
+    -fx-background-color: -app-background;
+    -fx-padding: 20 24 20 24;
+}
+
+/* Boutons */
+
+.button {
+    -fx-background-color: -app-surface;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: -app-border;
+    -fx-border-radius: 8;
+    -fx-text-fill: -app-text;
+    -fx-font-weight: 600;
+    -fx-padding: 8 18;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #EAE4DC;
+}
+
+.button:pressed {
+    -fx-background-color: #DED7CD;
+}
+
+.button:focused {
+    -fx-border-color: #A99B89;
+}
+
+.button:disabled {
+    -fx-opacity: 0.45;
+}
+
+.primary-button {
+    -fx-background-color: #403A33;
+    -fx-border-color: transparent;
+    -fx-text-fill: white;
+}
+
+.primary-button:hover {
+    -fx-background-color: #595147;
+}
+
+.primary-button:pressed {
+    -fx-background-color: #302B26;
+}
+
+.secondary-button {
+    -fx-background-color: -app-surface;
+    -fx-border-color: -app-border;
+    -fx-text-fill: -app-text;
+}
+
+/* Champs de saisie */
+
+.text-field {
+    -fx-background-color: -app-surface;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0;
+    -fx-border-color: -app-border;
+    -fx-border-radius: 8;
+    -fx-text-fill: -app-text;
+    -fx-prompt-text-fill: -app-secondary-text;
+    -fx-padding: 10 14;
+}
+
+.text-field:focused {
+    -fx-border-color: #A99B89;
+}
+
+/* Zones de défilement */
+
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: -app-background;
+}
+
+.scroll-pane > .corner {
+    -fx-background-color: -app-background;
+}
+
+.scroll-bar {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 2;
+}
+
+.scroll-bar:vertical {
+    -fx-pref-width: 10px;
+}
+
+.scroll-bar:horizontal {
+    -fx-pref-height: 10px;
+}
+
+.scroll-bar .track {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: #D5CEC4;
+    -fx-background-insets: 0;
+    -fx-background-radius: 10;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: #B8AEA1;
+}
+
+.scroll-bar .thumb:pressed {
+    -fx-background-color: #A99B89;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-shape: "";
+    -fx-padding: 0;
+}
+
+/* Raccourcis clavier */
+
+.keyboard-hint {
+    -fx-background-color: -app-hint-background;
+    -fx-background-radius: 8;
+    -fx-padding: 8 12;
+    -fx-spacing: 8;
+}
+
+.keyboard-key {
+    -fx-background-color: -app-surface;
+    -fx-background-radius: 5;
+    -fx-border-color: #C8BFB2;
+    -fx-border-radius: 5;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 9;
+}
+
+.keyboard-description {
+    -fx-font-size: 12px;
+    -fx-text-fill: -app-text;
+}
+
+.animated-page .page-footer {
+    -fx-background-color: transparent;
+}
+
+/* Indications des actions disponibles */
+
+.action-hint {
+    -fx-background-color: -app-hint-background;
+    -fx-background-radius: 8;
+    -fx-padding: 8 12;
+}
+
+.action-symbol {
+    -fx-background-color: -app-surface;
+    -fx-background-radius: 5;
+    -fx-border-color: -app-border;
+    -fx-border-radius: 5;
+    -fx-min-width: 22px;
+    -fx-min-height: 22px;
+    -fx-alignment: center;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-text;
+}
+
+.action-description {
+    -fx-font-size: 12px;
+    -fx-text-fill: -app-text;
+}

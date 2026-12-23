@@ -1,0 +1,31 @@
+.personalization-content {
+    -fx-padding: 0 24 20 24;
+}
+
+.personalization-header {
+    -fx-padding: 10 36 12 24;
+    -fx-background-color: -app-background;
+}
+
+.column-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -app-text;
+}
+
+.personalization-row {
+    -fx-padding: 5 10;
+    -fx-background-color: -app-surface;
+    -fx-background-radius: 10;
+    -fx-border-color: -app-border;
+    -fx-border-radius: 10;
+}
+
+.personalization-row .text-field {
+    -fx-background-color: -app-background;
+}
+
+.personalization-error {
+    -fx-text-fill: #E52D3C;
+    -fx-font-size: 13px;
+}

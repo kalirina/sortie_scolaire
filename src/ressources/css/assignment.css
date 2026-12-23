@@ -1,18 +1,25 @@
 .score-panel {
-    -fx-background-color: #F5F5F5;
-    -fx-background-radius: 12;
-    -fx-border-color: #D0D0D0;
-    -fx-border-radius: 12;
-    -fx-border-width: 1;
-    -fx-padding: 8 15;
+    -fx-background-color: -app-hint-background;
+    -fx-background-radius: 8;
+    -fx-padding: 10 16;
+    -fx-alignment: center;
 }
+
 .score-title {
-    -fx-font-size: 12px;
+    -fx-font-size: 13px;
     -fx-font-weight: bold;
-    -fx-text-fill: #555555;
+    -fx-text-fill: -app-text;
 }
+
+.score-description {
+    -fx-font-size: 11px;
+    -fx-text-fill: -app-secondary-text;
+}
+
 .score-value {
     -fx-font-size: 28px;
     -fx-font-weight: bold;
-    -fx-text-fill: #D32F2F;
+    -fx-text-fill: #E52D3C;
+    -fx-min-width: 40px;
+    -fx-alignment: center;
 }

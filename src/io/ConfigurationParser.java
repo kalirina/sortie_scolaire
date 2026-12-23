@@ -31,29 +31,27 @@ public class ConfigurationParser {
 	/**
 	 * Convertit une ligne en une relation entre deux étudiants.
 	 *
-	 * @param line les deux identifiants saisis
-	 * @return les identifiants de la relation, ou une valeur vide si la ligne est invalide
+	 * @param line les deux noms saisis
+	 * @return les noms de la relation, ou une valeur vide si la ligne est invalide
 	 */
 	public Optional<StudentPair> parseStudentPair(String line) {
 		if (line == null || line.isBlank()) {
 			return Optional.empty();
 		}
 
-		// La relation doit contenir exactement deux caractères.
+		// La relation doit contenir exactement deux noms.
 		String[] parts = line.trim().split("\\s+");
-		if (parts.length != 2 || parts[0].length() != 1 || parts[1].length() != 1) {
+		if (parts.length != 2 || !parts[0].matches("[a-zA-Z0-9]+") || !parts[1].matches("[a-zA-Z0-9]+")) {
 			return Optional.empty();
 		}
 
-		return Optional.of(new StudentPair(
-				Character.toUpperCase(parts[0].charAt(0)),
-				Character.toUpperCase(parts[1].charAt(0))));
+		return Optional.of(new StudentPair(parts[0], parts[1]));
 	}
 
 	/**
 	 * Convertit une ligne en préférences de chambres pour un étudiant.
 	 *
-	 * @param line l'identifiant de l'étudiant suivi des numéros de chambres
+	 * @param line le nom de l'étudiant suivi des noms des chambres
 	 * @return les préférences analysées, ou une valeur vide si la ligne est invalide
 	 */
 	public Optional<PreferenceInput> parsePreferences(String line) {
@@ -61,45 +59,44 @@ public class ConfigurationParser {
 			return Optional.empty();
 		}
 
-		// L'identifiant est un seul caractère, suivi d'au moins une préférence.
+		// Le nom de l'étudiant est suivi d'au moins une préférence.
 		String[] parts = line.trim().split("\\s+");
-		if (parts.length < 2 || parts[0].length() != 1) {
+		if (parts.length < 2 || !parts[0].matches("[a-zA-Z0-9]+")) {
 			return Optional.empty();
 		}
 
-		// Chaque préférence est représentée par un nombre.
-		List<Integer> preferences = new ArrayList<>();
-		try {
-			for (int i = 1; i < parts.length; i++) {
-				preferences.add(Integer.parseInt(parts[i]));
+		// Chaque préférence est représentée par un nom de chambre.
+		List<String> preferences = new ArrayList<>();
+		for (int i = 1; i < parts.length; i++) {
+			if (!parts[i].matches("[a-zA-Z0-9]+")) {
+				return Optional.empty();
 			}
-		} catch (NumberFormatException exception) {
-			return Optional.empty();
+			preferences.add(parts[i]);
 		}
 
-		return Optional.of(new PreferenceInput(Character.toUpperCase(parts[0].charAt(0)), preferences));
+		return Optional.of(new PreferenceInput(parts[0], preferences));
 	}
 
 	/**
-	 * Identifiants des deux étudiants d'une relation.
+	 * Noms des deux étudiants d'une relation.
 	 *
-	 * @param firstStudentId identifiant du premier étudiant
-	 * @param secondStudentId identifiant du second étudiant
+	 * @param firstStudentName nom du premier étudiant
+	 * @param secondStudentName nom du second étudiant
 	 */
-	public record StudentPair(char firstStudentId, char secondStudentId) {
+	public record StudentPair(String firstStudentName, String secondStudentName) {
 	}
 
 	/**
-	 * Identifiant d'un étudiant et préférences de chambres analysées.
+	 * Nom d'un étudiant et préférences de chambres analysées.
 	 *
-	 * @param studentId identifiant de l'étudiant
-	 * @param preferences préférences de chambres
+	 * @param studentName nom de l'étudiant
+	 * @param preferences noms des chambres classés par préférence
 	 */
-	public record PreferenceInput(char studentId, List<Integer> preferences) {
+	public record PreferenceInput(String studentName, List<String> preferences) {
 		/**
 		 * Crée une entrée avec une copie non modifiable des préférences.
 		 *
-		 * @param studentId identifiant de l'étudiant
+		 * @param studentName identifiant de l'étudiant
 		 * @param preferences préférences de chambres
 		 */
 		public PreferenceInput {

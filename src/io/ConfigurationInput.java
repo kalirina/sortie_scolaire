@@ -28,6 +28,8 @@ public class ConfigurationInput {
 			"^\\s*deteste\\s*\\(\\s*([A-Za-z0-9]+)\\s*,\\s*([A-Za-z0-9]+)\\s*\\)\\s*\\.\\s*$");
 	private static final Pattern PREFERENCES_PATTERN = Pattern.compile(
 			"^\\s*preferences\\s*\\((.*?)\\)\\s*\\.\\s*$");
+	private static final Pattern ASSIGNMENT_PATTERN = Pattern.compile(
+			"^\\s*affectation\\s*\\(\\s*([A-Za-z0-9]+)\\s*,\\s*([A-Za-z0-9]+)\\s*\\)\\s*\\.\\s*$");
 
 	/**
 	 * Lit le fichier et construit la configuration du groupe.
@@ -72,6 +74,10 @@ public class ConfigurationInput {
 				continue;
 			}
 
+			if (ASSIGNMENT_PATTERN.matcher(line).matches()) {
+				throw error(lineNumber, "ce fichier contient une affectation enregistrée. Seuls les fichiers de configuration du groupe peuvent être importés", line);
+			}
+
 			throw error(lineNumber, "syntaxe invalide (mot-clé, parenthèses ou point final manquant)", line);
 		}
 
@@ -101,9 +107,6 @@ public class ConfigurationInput {
 		String name = matcher.group(1);
 		if (personLines.putIfAbsent(name, lineNumber) != null) {
 			throw error(lineNumber, "la personne « " + name + " » est définie plusieurs fois", line);
-		}
-		if (people.size() == 26) {
-			throw error(lineNumber, "le programme accepte au maximum 26 personnes", line);
 		}
 		people.add(new PersonInput(name, lineNumber, line));
 		return true;
@@ -347,11 +350,13 @@ public class ConfigurationInput {
 			List<RelationInput> relations, List<PreferenceInput> preferences) {
 		
 		Configuration configuration = new Configuration();
-		configuration.demarrer(people.size());
+		List<String> studentNames = people.stream().map(PersonInput::name).toList();
+		List<String> roomNames = rooms.stream().map(RoomInput::name).toList();
+		configuration.demarrer(studentNames, roomNames);
 
-		Map<String, Character> personIds = new LinkedHashMap<>();
+		Map<String, Integer> personIds = new LinkedHashMap<>();
 		for (int index = 0; index < people.size(); index++) {
-			personIds.put(people.get(index).name(), (char) ('A' + index));
+			personIds.put(people.get(index).name(), index);
 		}
 		Map<String, Integer> roomIds = new LinkedHashMap<>();
 		for (int index = 0; index < rooms.size(); index++) {
@@ -370,7 +375,7 @@ public class ConfigurationInput {
 					.stream()
 					.map(roomIds::get)
 					.toList();
-			char personId = personIds.get(preference.arguments().get(0));
+			int personId = personIds.get(preference.arguments().get(0));
 			if (!configuration.setPreferences(personId, roomPreferences)) {
 				throw error(preference.lineNumber(), "les préférences ne sont pas valides",
 						preference.sourceLine());

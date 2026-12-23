@@ -1,17 +1,17 @@
-personne(A).
-personne(B).
-personne(C).
-personne(D).
+personne(Alice).
+personne(Bob).
+personne(Camille).
+personne(Didi).
 
-chambre(R1).
-chambre(R2).
-chambre(R3).
-chambre(R4).
+chambre(Paris).
+chambre(Lyon).
+chambre(Moscou).
+chambre(Strasbourg).
 
-deteste(A,B).
-deteste(B,C).
+deteste(Alice,Bob).
+deteste(Bob,Camille).
 
-preferences(A,R2,R1,R3,R4).
-preferences(B,R2,R3,R1,R4).
-preferences(C,R3,R2,R4,R1).
-preferences(D,R1,R4,R2,R3).
+preferences(Alice,Lyon,Paris,Moscou,Strasbourg).
+preferences(Bob,Lyon,Moscou,Paris,Strasbourg).
+preferences(Camille,Moscou,Lyon,Strasbourg,Paris).
+preferences(Didi,Paris,Strasbourg,Lyon,Moscou).
