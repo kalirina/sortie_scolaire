@@ -34,8 +34,9 @@ run-console: compile-console
 
 test: compile-console
 	mkdir -p $(TEST_BUILD_DIR)
-	$(JAVAC) -encoding $(ENCODING) -cp $(CONSOLE_BUILD_DIR) -d $(TEST_BUILD_DIR) testes/back/BackTests.java
+	$(JAVAC) -encoding $(ENCODING) -cp $(CONSOLE_BUILD_DIR) -d $(TEST_BUILD_DIR) $(shell find tests/back -name '*.java')
 	$(JAVA) -cp $(CONSOLE_BUILD_DIR):$(TEST_BUILD_DIR) back.BackTests
+	$(JAVA) -cp $(CONSOLE_BUILD_DIR):$(TEST_BUILD_DIR) back.ExtendedTests
 
 frontend: run-frontend
 

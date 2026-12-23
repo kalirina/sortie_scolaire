@@ -11,9 +11,9 @@
 <BorderPane stylesheets="@../css/personalization.css" prefHeight="750.0" prefWidth="1100.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.PersonalizationController">
     <top>
         <HBox alignment="CENTER_LEFT" spacing="20.0" prefHeight="100.0" minHeight="100.0" styleClass="page-header">
-            <VBox spacing="8.0" HBox.hgrow="ALWAYS">
+            <VBox alignment="CENTER_LEFT" spacing="8.0" HBox.hgrow="ALWAYS">
                 <Label text="Personnalisation du groupe" styleClass="page-title"/>
-                <Label text="Modifiez les noms ou conservez les noms proposés." styleClass="page-instruction"/>
+                <Label text="Modifiez les noms ou conservez les noms proposés." styleClass="page-instruction" wrapText="true"/>
             </VBox>
             <Button text="Rétablir les noms par défaut" onAction="#handleReset" styleClass="secondary-button"/>
         </HBox>

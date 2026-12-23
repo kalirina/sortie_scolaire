@@ -74,11 +74,6 @@ public class ConfigurationInput {
 				continue;
 			}
 
-			if (parsePreferenceLine(line, lineNumber, section, people, preferences)) {
-				section = 3;
-				continue;
-			}
-
 			if (ASSIGNMENT_PATTERN.matcher(line).matches()) {
 				throw error(lineNumber, "ce fichier contient une affectation enregistrée. Seuls les fichiers de configuration du groupe peuvent être importés", line);
 			}

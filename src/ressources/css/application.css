@@ -28,7 +28,7 @@
 
 .page-title {
     -fx-font-size: 26px;
-    -fx-font-weight: 650;
+    -fx-font-weight: 600;
     -fx-text-fill: -app-text;
 }
 
@@ -53,7 +53,7 @@
     -fx-border-color: -app-border;
     -fx-border-radius: 8;
     -fx-text-fill: -app-text;
-    -fx-font-weight: bold;
+    -fx-font-weight: 600;
     -fx-padding: 8 18;
     -fx-cursor: hand;
 }

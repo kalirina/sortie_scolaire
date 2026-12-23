@@ -177,7 +177,7 @@ public class AssignmentService {
         int[][] ranks = new int[studentCount][studentCount + 1];
 
         for (Student student : configuration.getStudents()) {
-            int studentIndex = student.getId();  //TODO Можно вообще убрать локальную переменную studentIndex и использовать student напрямую, обкашлять с Ирой
+            int studentIndex = student.getId();
             List<Integer> preferences = student.getPreferences();
             for (int position = 0; position < preferences.size(); position++) {
                 ranks[studentIndex][preferences.get(position)] = position;

@@ -33,8 +33,6 @@ public class RelationshipController {
         students = MainApp.config.getStudents();
         graphPane.widthProperty().addListener((observable, oldValue, newValue) -> generateGraph());
         graphPane.heightProperty().addListener((observable, oldValue, newValue) -> generateGraph());
-
-        System.out.println("RelationshipController initialized");
     }
 
     /**
@@ -237,7 +235,6 @@ public class RelationshipController {
             } else {
                 System.out.println("Relation refusée");
             }
-            printRelations();
             deselectStudent();
         }
     }
@@ -280,20 +277,5 @@ public class RelationshipController {
         } else {
             System.out.println("Suppression refusée");
         }
-        printRelations();
     }
-
-    /**
-     * Affiche les relations actuelles et leur nombre dans la console à des fins de débogage.
-     */
-    private void printRelations() {
-        System.out.println("Relations actuelles :");
-
-        for (Relation relation : MainApp.config.getRelations()) {
-            System.out.println(relation.getFirstStudentId() + " - " + relation.getSecondStudentId());
-        }
-
-        System.out.println("Nombre de relations : " + MainApp.config.getRelations().size());
-    }
-
 }

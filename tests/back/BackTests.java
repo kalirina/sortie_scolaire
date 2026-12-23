@@ -49,35 +49,42 @@ public class BackTests {
     private static void consoleInputValidationTests() {
         String input = String.join("\n",
                 "1.5", "abc", "1",
-                "x",
-                "2", "A 1.5",
-                "2", "A 1",
-                "3",
-                "z",
-                "2", "q", "1", "1.5", "abc", "2",
-                "4", "");
-        ByteArrayOutputStream output = new ByteArrayOutputStream();
-        PrintStream originalOut = System.out;
-        var originalIn = System.in;
-
-        try {
-            System.setIn(new ByteArrayInputStream(input.getBytes(StandardCharsets.UTF_8)));
-            System.setOut(new PrintStream(output, true, StandardCharsets.UTF_8));
-            new ConsoleController().run(new String[0]);
-        } finally {
-            System.setIn(originalIn);
-            System.setOut(originalOut);
-        }
-
-        String consoleOutput = output.toString(StandardCharsets.UTF_8);
+                "x", "2", "A 1.5", "2", "A 1", "3",
+                "z", "2", "3", "");
+        String consoleOutput = runConsole(input);
         assertCondition(countOccurrences(consoleOutput, "Veuillez saisir le nombre total d’étudiants :") == 3, "Le menu devrait redemander la taille après les saisies décimale et textuelle.");
         assertCondition(consoleOutput.contains("Votre choix n’est pas valide"), "Une option inconnue du menu de configuration devrait être refusée.");
         assertCondition(consoleOutput.contains("Préférences invalides."), "Une préférence décimale devrait être refusée.");
         assertCondition(consoleOutput.contains("Votre réponse est incorrecte."), "Une option inconnue du menu d’affectation devrait être refusée.");
-        assertCondition(consoleOutput.contains("Choix invalide. Saisissez 1 ou 2."), "Une option inconnue du menu des algorithmes devrait être refusée.");
-        assertCondition(countOccurrences(consoleOutput, "Saisie invalide. Veuillez entrer un entier strictement positif.") == 2, "Les saisies décimale et textuelle de k devraient être refusées.");
+
+        String automaticInput = String.join("\n", "2", "q", "1", "1.5", "abc", "2", "4", "");
+        String automaticOutput = runConsole(automaticInput, "tests/configurations/valid/groupe_4.txt");
+        assertCondition(automaticOutput.contains("Choix invalide. Saisissez 1 ou 2."), "Une option inconnue du menu des algorithmes devrait être refusée.");
+        assertCondition(countOccurrences(automaticOutput, "Saisie invalide. Veuillez entrer un entier strictement positif.") == 2, "Les saisies décimale et textuelle de k devraient être refusées.");
 
         System.out.println("RÉUSSI : les saisies invalides des menus et des entiers sont refusées.");
+    }
+
+    /**
+     * Exécute la console avec des saisies prédéfinies et capture sa sortie standard.
+     *
+     * @param input saisies de l'utilisateur
+     * @param args arguments du programme
+     * @return texte affiché dans la console
+     */
+    static String runConsole(String input, String... args) {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        PrintStream originalOut = System.out;
+        var originalIn = System.in;
+        try (PrintStream captured = new PrintStream(output, true, StandardCharsets.UTF_8)) {
+            System.setIn(new ByteArrayInputStream(input.getBytes(StandardCharsets.UTF_8)));
+            System.setOut(captured);
+            new ConsoleController().run(args);
+        } finally {
+            System.setIn(originalIn);
+            System.setOut(originalOut);
+        }
+        return output.toString(StandardCharsets.UTF_8);
     }
 
     /**
@@ -330,7 +337,7 @@ public class BackTests {
      * @return chemin du fichier de test
      */
     private static Path configurationErrorFile(String fileName) {
-        return Path.of("testes", "ressources", "config_file_errors", fileName);
+        return Path.of("tests", "ressources", "config_file_errors", fileName);
     }
 
     /**

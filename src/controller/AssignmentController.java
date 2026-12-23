@@ -115,13 +115,17 @@ public class AssignmentController {
     }
 
     /**
-     * Revient à l'interface de configuration des préférences.
+     * Retourne aux préférences ou à l'accueil si le groupe dépasse la limite de configuration graphique.
      *
      * @throws IOException si le chargement de la vue échoue
      */
     @FXML
     private void handleBack() throws IOException {
-        MainApp.switchScene("/ressources/fxml/preferences.fxml");
+        if (MainApp.config.getNumberStudents() > 26) {
+            MainApp.switchScene("/ressources/fxml/demarrage.fxml");
+        } else {
+            MainApp.switchScene("/ressources/fxml/preferences.fxml");
+        }
     }
 
     /**

@@ -45,7 +45,6 @@ public class PreferencesController {
         generatePreferences();
         configureStickyStudents();
         configureAutoScroll();
-        System.out.println("PreferencesController initialized");
     }
 
     /**
